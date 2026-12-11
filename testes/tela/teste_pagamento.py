@@ -1,6 +1,15 @@
 # Pagamento da OS: entrada libera a produção, saldo libera a instalação (Bruna = admin marca "Madeleine conferiu"; Mirelle não).
 import json, sys, datetime as dt
 from playwright.sync_api import sync_playwright
+
+# Pedidos mais limpo (11/12/2026): as ações ficam dentro do cartão; abre o cartão antes de interagir
+def CARD(pg, t):
+    el=pg.locator('.ped-card', has_text=t)
+    if el.count():
+        oid=el.first.get_attribute('data-os')
+        if oid and pg.evaluate('PED_CARD_ABERTO!==%s' % oid):
+            pg.evaluate('PED_CARD_ABERTO=%s;pedRedesenhar()' % oid); pg.wait_for_timeout(150)
+    return pg.locator('.ped-card', has_text=t)
 S=sys.argv[1]; errs=[]
 agora=dt.datetime.now(dt.timezone.utc); hoje=dt.date.today()
 def os_(i,num,cli,sit,**k):
@@ -41,7 +50,7 @@ def abrir(b, nome, papel):
     pg.route('**/rest/v1/**', rest); pg.route('**/functions/v1/olist/**', olist); pg.route('**/functions/v1/agenda/**', ag)
     pg.add_init_script("localStorage.setItem('cdp_auth', JSON.stringify({access_token:'tk',refresh_token:'rf',expires_at:4102444800,email:'x@y.com',nome:'%s',papel:'%s',provisoria:false}))"%(nome,papel))
     pg.goto('http://localhost:8766/'); pg.wait_for_timeout(2500); return pg
-card=lambda pg,t: pg.locator('.ped-card', has_text=t)
+card=lambda pg,t: CARD(pg, t)
 with sync_playwright() as p:
     b=p.chromium.launch()
     # ── Mirelle: vê as travas, marca comprovante, não confere ──

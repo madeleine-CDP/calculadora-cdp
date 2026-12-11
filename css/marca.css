@@ -71,3 +71,31 @@ body,button,input,select,textarea{font-family:var(--sans)!important}
 .selo,.hist-etapa,.pasta-opcao-selo,.ret-tag,.gar-st,.gar-selo,.conf-st,.cfg-tag,.ges-tag,.svc-tags span,.camp-tag,.pg-faixa span,.pedv-fase,.tab-badge,.motivo span{border-radius:var(--pilula)!important}
 /* os cartões de etapa da lista de orçamentos formam uma faixa: só a faixa tem canto */
 #hist-filtros .etapa-tile{border-radius:0!important}
+
+/* ═══ Etapa 2B · PEDIDOS MAIS LIMPO (11/12/2026) ═════════════════════
+   Cartão fechado = cliente, valor, OS/fábrica/dias, próximo passo e pagamento.
+   Tocar abre as ações. Instruções de cada fase no ⓘ do título. */
+.ped-aviso-tiny{background:none!important;padding:0!important;margin:2px 0 10px!important;font-size:12.5px;color:var(--tinta-fraca)!important}
+.ped-card.compacto{padding:0!important;gap:0!important;background:var(--superficie)!important;border:1px solid var(--linha)!important;border-left:3px solid var(--linha)!important;border-radius:var(--r)!important}
+.ped-card.compacto.atrasado{border-left-color:var(--atr)!important}
+.ped-card.compacto.aberto{box-shadow:var(--sombra-alta)}
+.ped-cab{all:unset;box-sizing:border-box;width:100%;display:flex;flex-direction:column;gap:4px;padding:11px 12px;cursor:pointer;font-family:var(--sans)}
+.ped-cab:hover{background:var(--hover)}
+.ped-cab:focus-visible{outline:2px solid var(--vinho);outline-offset:-2px}
+.ped-cab-l1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ped-cab-l1 strong{font-size:14px;font-weight:650;color:var(--tinta);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ped-valor{font-size:13.5px;font-weight:650;color:var(--tinta);white-space:nowrap}
+.ped-cab-l2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12px;color:var(--tinta-fraca)}
+.ped-tag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:var(--pilula);background:var(--vinho-suave);color:var(--vinho)}
+.ped-cab-l3{display:flex;align-items:center;gap:8px;min-width:0}
+.ped-cab-l3 .selo{flex:none}
+.ped-prox{flex:1;min-width:0;font-size:12.5px;color:var(--tinta-suave);line-height:1.3}
+.ped-cab .fila-seta{flex:none;color:var(--tinta-fraca)}
+.ped-cab .pg-faixa{margin:0}
+.ped-corpo{display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--linha-suave)}
+.ped-corpo-topo{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ped-info{all:unset;cursor:pointer;display:inline-flex;align-items:center;margin-left:6px;color:var(--tinta-fraca);vertical-align:middle}
+.ped-info:hover,.ped-info.on{color:var(--vinho)}
+.ped-dica{font-size:12.5px;line-height:1.45;color:var(--tinta-suave);background:var(--cab);border:1px solid var(--linha-suave);border-radius:var(--r2);padding:8px 10px;margin:0 0 8px}
+.ped-num{font-size:13px!important;background:var(--areia)!important;color:var(--dourado-texto);border-radius:var(--r2)!important;padding:7px 10px!important;flex-direction:row!important;gap:4px!important;cursor:help}
+@media (min-width:1100px){ #ped-filtros.em-quadro .chip-fase{display:none!important} }

@@ -1,5 +1,14 @@
 import json, sys, datetime as dt
 from playwright.sync_api import sync_playwright
+
+# Pedidos mais limpo (11/12/2026): as ações ficam dentro do cartão; abre o cartão antes de interagir
+def CARD(pg, t):
+    el=pg.locator('.ped-card', has_text=t)
+    if el.count():
+        oid=el.first.get_attribute('data-os')
+        if oid and pg.evaluate('PED_CARD_ABERTO!==%s' % oid):
+            pg.evaluate('PED_CARD_ABERTO=%s;pedRedesenhar()' % oid); pg.wait_for_timeout(150)
+    return pg.locator('.ped-card', has_text=t)
 S=sys.argv[1]; errs=[]
 hoje=dt.date.today(); iso=lambda d: d.isoformat()
 agora=dt.datetime.now(dt.timezone.utc)
@@ -51,19 +60,19 @@ with sync_playwright() as p:
     pg.locator('.ped-conf-f >> nth=0 >> text=desfazer').click(); pg.wait_for_timeout(300); print('  desfez:', len(CONF))
     pg.locator('.ped-conf-f >> nth=0 >> text=Conferi agora').click(); pg.wait_for_timeout(300)
     pg.locator('.ped-conf-f >> nth=1 >> text=Conferi agora').click(); pg.wait_for_timeout(300)
-    pronto=pg.locator('.ped-card', has_text='Eva Pronta')
+    pronto=CARD(pg, 'Eva Pronta')
     print('3 pronto:', pronto.inner_text().replace('\n',' / ')[:200])
     pronto.locator('button', has_text='Itens conferidos em mãos').click(); pg.wait_for_timeout(300)
     print('  em mãos:', OS[4]['em_maos_por'])
-    pg.locator('.ped-card', has_text='Eva Pronta').locator('text=Mensagem: propor data').click(); pg.wait_for_timeout(200)
-    print('  msg agendar:', pg.locator('.ped-card', has_text='Eva Pronta').locator('.conf-msg').input_value()[:90].replace('\n',' '))
-    print('4 agendado:', pg.locator('.ped-card', has_text='Fabio Agendado').inner_text().replace('\n',' / '))
-    ent=pg.locator('.ped-card', has_text='Gil Entregue')
+    CARD(pg, 'Eva Pronta').locator('text=Mensagem: propor data').click(); pg.wait_for_timeout(200)
+    print('  msg agendar:', CARD(pg, 'Eva Pronta').locator('.conf-msg').input_value()[:90].replace('\n',' '))
+    print('4 agendado:', CARD(pg, 'Fabio Agendado').inner_text().replace('\n',' / '))
+    ent=CARD(pg, 'Gil Entregue')
     ent.locator('text=finalização e avaliação').click(); pg.wait_for_timeout(200)
-    print('5 msg avaliação:', pg.locator('.ped-card', has_text='Gil Entregue').locator('.conf-msg').input_value()[-120:].replace('\n',' '))
-    pg.locator('.ped-card', has_text='Gil Entregue').locator('text=Já enviei').click(); pg.wait_for_timeout(300)
-    print('  avaliação:', OS[6]['avaliacao_por'], '|', pg.locator('.ped-card', has_text='Gil Entregue').inner_text().replace('\n',' / ')[-60:])
-    pg.locator('.ped-card', has_text='Gil Entregue').locator('text=desfazer').click(); pg.wait_for_timeout(300); print('  desfez:', OS[6]['avaliacao_em'])
+    print('5 msg avaliação:', CARD(pg, 'Gil Entregue').locator('.conf-msg').input_value()[-120:].replace('\n',' '))
+    CARD(pg, 'Gil Entregue').locator('text=Já enviei').click(); pg.wait_for_timeout(300)
+    print('  avaliação:', OS[6]['avaliacao_por'], '|', CARD(pg, 'Gil Entregue').inner_text().replace('\n',' / ')[-60:])
+    CARD(pg, 'Gil Entregue').locator('text=desfazer').click(); pg.wait_for_timeout(300); print('  desfez:', OS[6]['avaliacao_em'])
     pg.screenshot(path=f'{S}/shotsT/ped.png', full_page=True)
     pg.locator('#ped-filtros >> text=Fazer pedido').click(); pg.wait_for_timeout(200)
     print('6 filtro fábrica:', pg.inner_text('#ped-lista').replace('\n',' / ')[:200])

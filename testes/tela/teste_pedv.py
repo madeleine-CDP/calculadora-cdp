@@ -36,7 +36,7 @@ with sync_playwright() as p:
         pg.goto('http://localhost:8766/'); pg.wait_for_timeout(1500)
         pg.evaluate("navigator.clipboard.writeText=async(t)=>{window._c=t}")
         pg.click('.tab-btn[data-tab=ped]'); pg.wait_for_timeout(1200)
-        pg.click('.ped-ver'); pg.wait_for_timeout(800)
+        pg.click('.ped-cab'); pg.wait_for_timeout(300); pg.click('.ped-ver'); pg.wait_for_timeout(800)
         print(larg,'1 erro Olist:', pg.inner_text('#pedv-conteudo').replace('\n',' / ')[:120])
         pg.click('text=Tentar de novo'); pg.wait_for_timeout(800)
         print('  tela:', pg.evaluate('document.body.dataset.tela'), '| aba ativa:', pg.evaluate("document.querySelector('.tab-btn.active').dataset.tab"))

@@ -11,12 +11,12 @@
 // ═══════════════════════════════════════════════════════
 
 const PED_FASES = [
-  { k: 'pagar',    sit: [0],    em: ic('cartao', 16), tit: 'Aguardando pagamento' },
-  { k: 'fabrica',  sit: [3],    em: ic('etiqueta', 16), tit: 'Fazer pedido na fábrica' },
-  { k: 'producao', sit: [4],    em: ic('ferramenta', 16), tit: 'Em produção' },
-  { k: 'pronto',   sit: [7],    em: ic('caixa', 16), tit: 'Pronto · agendar instalação' },
-  { k: 'agendado', sit: [5, 1], em: ic('caminhao', 16), tit: 'Instalação agendada' },
-  { k: 'entregue', sit: [6],    em: ic('ok', 16), tit: 'Entregues · avaliação e nota fiscal' },
+  { k: 'pagar',    sit: [0],    em: ic('cartao', 16), tit: 'Aguardando pagamento', dica: 'OS enviada ao cliente: cobrar 1 dia útil depois e a cada 2 dias úteis. Comprovante não é pagamento: a Madeleine confere no extrato.' },
+  { k: 'fabrica',  sit: [3],    em: ic('etiqueta', 16), tit: 'Fazer pedido na fábrica', dica: 'Faça o pedido no sistema da fábrica (Guia das Fábricas), anote o nº na OS do Tiny e mude para "Preparando envio". Só com a entrada conferida no extrato.' },
+  { k: 'producao', sit: [4],    em: ic('ferramenta', 16), tit: 'Em produção', dica: 'Conferir com cada fábrica a cada 2 dias. Previsão vencida = cobrar a fábrica.' },
+  { k: 'pronto',   sit: [7],    em: ic('caixa', 16), tit: 'Pronto · agendar instalação', dica: 'Instalação só se confirma com o saldo pago (até 1 dia útil antes) e os itens conferidos em mãos. Agendado e confirmado → "Enviado" no Tiny.' },
+  { k: 'agendado', sit: [5, 1], em: ic('caminhao', 16), tit: 'Instalação agendada', dica: 'Confirmar na véspera. Sem o saldo conferido, não confirmar a instalação.' },
+  { k: 'entregue', sit: [6],    em: ic('ok', 16), tit: 'Entregues · avaliação e nota fiscal', dica: 'Emitir e enviar a NF e pedir a avaliação. A OS sai daqui quando não tem mais nada a fazer (até 12 dias).' },
 ];
 const PED_FABRICAS = [['decore', 'Decore', 'D'], ['real', 'Real', 'R']];
 let PED_OS = [], PED_NUMS = [], PED_CONF = [], SVC_MAPA = {}, PED_CARREGADO = false, PED_SINC_EM = 0, PED_FILTRO = 'todos', PED_AGENDA = null;
@@ -376,12 +376,14 @@ function desenharPedidos(aviso){
   $('ped-sub').textContent = (PED_OS.filter(o => Number(o.situacao) !== 6).length) + ' OS em andamento' + (lido ? ' · lido do Olist às ' + new Date(lido).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '');
   const nSvc = svcEmAndamento().length, nAtl = typeof atlEmAndamento === 'function' ? atlEmAndamento().length : 0;
   $('ped-filtros').innerHTML = [['todos', 'Tudo', grupos.reduce((t, g) => t + g.l.length, 0) + nSvc], ['servicos', 'Serviços', nSvc], ['atelie', 'Ateliê', nAtl]].concat(grupos.map(g => [g.f.k, g.f.em + ' ' + g.f.tit.split(' · ')[0], g.l.length]))
-    .map(([k, t, n]) => `<button type="button" class="hist-chip${PED_FILTRO === k ? ' on' : ''}" onclick="PED_FILTRO='${k}';desenharPedidos()">${t} <span>${n}</span></button>`).join('')
+    .map(([k, t, n]) => `<button type="button" class="hist-chip${PED_FILTRO === k ? ' on' : ''}${['todos', 'servicos', 'atelie'].includes(k) ? '' : ' chip-fase'}" onclick="PED_FILTRO='${k}';desenharPedidos()">${t} <span>${n}</span></button>`).join('')
     + `<span class="ped-vista" role="group" aria-label="Como mostrar"><button type="button" class="${PED_VISTA !== 'lista' ? 'on' : ''}" onclick="pedMudarVista('quadro')">Quadro</button><button type="button" class="${PED_VISTA === 'lista' ? 'on' : ''}" onclick="pedMudarVista('lista')">Lista</button></span>`;
   const mostrar = grupos.filter(g => PED_FILTRO === 'todos' || g.f.k === PED_FILTRO);
+  $('ped-filtros').classList.toggle('em-quadro', PED_FILTRO === 'todos' && PED_VISTA !== 'lista');
   box.innerHTML = (aviso ? `<div class="ag-aviso">${ic('info',16)} <span>${escHtml(aviso)}</span></div>` : '') + (PED_FILTRO === 'servicos' ? pedBlocoServicos(false) : '') + (PED_FILTRO === 'atelie' ? pedBlocoAtelie(false) : '') + `<div class="ped-grupos${PED_FILTRO === 'todos' && PED_VISTA !== 'lista' ? ' quadro' : ''}">` + (PED_FILTRO === 'todos' ? pedBlocoServicos(true) + (typeof pedBlocoAtelie === 'function' ? pedBlocoAtelie(true) : '') : '') + mostrar.map(g => `
     <section class="ped-grupo">
-      <div class="inicio-bloco-tit"><span>${g.f.em} ${g.f.tit}</span><strong>${g.l.length}${g.l.length ? `<em class="ped-soma">R$ ${Math.round(g.l.reduce((t, o) => t + Number(o.valor || 0), 0)).toLocaleString('pt-BR')}</em>` : ''}</strong></div>
+      <div class="inicio-bloco-tit"><span>${g.f.em} ${g.f.tit}${g.f.dica ? `<button type="button" class="ped-info${PED_INFO.has(g.f.k) ? ' on' : ''}" onclick="pedInfo('${g.f.k}')" aria-label="Como funciona esta fase">${ic('info',14)}</button>` : ''}</span><strong>${g.l.length}${g.l.length ? `<em class="ped-soma">R$ ${Math.round(g.l.reduce((t, o) => t + Number(o.valor || 0), 0)).toLocaleString('pt-BR')}</em>` : ''}</strong></div>
+      ${PED_INFO.has(g.f.k) ? `<div class="ped-dica">${escHtml(g.f.dica)}</div>` : ''}
       ${g.f.k === 'fabrica' && g.l.length ? pedBlocoProximoNumero() : ''}
       ${g.f.k === 'producao' ? pedBlocoConferencia(g.l) : ''}
       ${g.l.length ? `<div class="ped-lista">${g.l.map(o => cardOS(o, g.f.k)).join('')}</div>` : `<div class="conf-nota ped-vazio">Nenhuma OS nesta fase.</div>`}
@@ -390,8 +392,7 @@ function desenharPedidos(aviso){
 function pedBlocoProximoNumero(){
   const d = proximoNumeroFabrica('D'), r = proximoNumeroFabrica('R');
   if(!d && !r) return '';
-  return `<div class="ped-num">Próximo nº de pedido: ${d ? `<b>D${d}</b> (Decore)` : ''}${d && r ? ' · ' : ''}${r ? `<b>R${r}</b> (Real)` : ''}
-    <span class="conf-nota">último usado: ${[d ? 'D' + (d - 1) : '', r ? 'R' + (r - 1) : ''].filter(Boolean).join(' e ')} · cada fábrica tem a sua sequência · confira no Tiny se outra pessoa acabou de usar</span></div>`;
+  return `<div class="ped-num" title="Último usado: ${[d ? 'D' + (d - 1) : '', r ? 'R' + (r - 1) : ''].filter(Boolean).join(' e ')}. Cada fábrica tem a sua sequência; confira no Tiny se outra pessoa acabou de usar.">Próximo nº: ${d ? `<b>D${d}</b>` : ''}${d && r ? ' · ' : ''}${r ? `<b>R${r}</b>` : ''}</div>`;
 }
 function pedBlocoConferencia(lista){
   return `<div class="ped-conf">${PED_FABRICAS.map(([k, nome]) => {
@@ -427,19 +428,17 @@ function cardOS(o, fase){
       : cb && cb.avisarDona ? `<span class="ped-alerta">${cb.dias} dias úteis sem pagamento: avisar a Madeleine</span>`
       : cb && cb.devida ? `<span class="conf-st env">Cobrar retorno do cliente hoje</span>`
       : `<span class="conf-nota">OS enviada · próxima cobrança ${cb ? fechDataCurta(cb.proxima) : ''}</span>`;
-    acoes = pedFaixaPagamento(o) + (orc ? `<div class="conf-ctrl">${st}<button type="button" class="conf-link" onclick="reopenOrc(${orc.id})">ver fechamento ›</button></div>` : '');
+    acoes = (orc ? `<div class="conf-ctrl">${st}<button type="button" class="conf-link" onclick="reopenOrc(${orc.id})">ver fechamento ›</button></div>` : '');
   }
-  if(fase === 'fabrica') acoes = pedBlocoPagamento(o, 'fabrica') +
-    `<div class="conf-nota">Faça o pedido no sistema da fábrica (Guia das Fábricas), anote o nº na OS do Tiny e mude para <b>"Preparando envio"</b>.</div>`;
-  if(fase === 'producao') acoes = pedFaixaPagamento(o) + (!o.numero_fabrica ? '<div class="pg-nota">Sem nº de fábrica (D/R): produção própria (tradicional em tecido) ou serviço.</div>' : '');
+  if(fase === 'fabrica') acoes = pedBlocoPagamento(o, 'fabrica');
+  if(fase === 'producao') acoes = (!o.numero_fabrica ? '<div class="pg-nota">Sem nº de fábrica (D/R): produção própria (tradicional em tecido) ou serviço.</div>' : '');
   if(fase === 'pronto') acoes = pedBlocoPagamento(o, 'pronto') + `
     <div class="conf-ctrl">${o.em_maos_em
       ? `<span class="conf-st ok">Conferido em mãos</span><span class="conf-nota">${escHtml((o.em_maos_por || '') + ' · ' + new Date(o.em_maos_em).toLocaleDateString('pt-BR'))}</span><button type="button" class="conf-link" onclick="pedMarcar(${o.pedido_id},'em_maos_em',false)">desfazer</button>`
       : `<button type="button" class="conf-btn" onclick="pedMarcar(${o.pedido_id},'em_maos_em',true)">Itens conferidos em mãos</button>`}</div>
     <div class="conf-ctrl">${ag ? `<span class="conf-st env">Na agenda: ${new Date(ag.inicio).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })}</span>` : '<span class="conf-nota">Sem compromisso na agenda ainda.</span>'}
       <button type="button" class="conf-btn conf-wa" onclick="pedVer(${o.pedido_id},'agendar')">${ic('chat',15)} Mensagem: propor data</button></div>
-    ${msgPainel('agendar', pedMsgAgendar(o), '', '')}
-    <div class="conf-nota">Instalação só se confirma com o saldo pago (até 1 dia útil antes) e os itens conferidos em mãos. Agendado e confirmado → <b>"Enviado"</b> no Tiny.</div>`;
+    ${msgPainel('agendar', pedMsgAgendar(o), '', '')}`;
   if(fase === 'agendado') acoes = pedBlocoPagamento(o, 'agendado') + (ag ? `<div class="conf-ctrl"><span class="conf-st env">${new Date(ag.inicio).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span></div>` : '<span class="conf-nota">Não achei o compromisso na agenda dos próximos 45 dias.</span>');
   if(fase === 'entregue'){
     const quando = (por, em) => escHtml([por, em ? new Date(em).toLocaleDateString('pt-BR') : ''].filter(Boolean).join(' · '));
@@ -465,13 +464,63 @@ function cardOS(o, fase){
     if(atlEhAtelie(o)) acoes += `<div class="conf-ctrl"><span class="conf-nota">Ateliê: ${escHtml(atlSituacao(o).txt)}</span><button type="button" class="conf-link" onclick="PED_FILTRO='atelie';desenharPedidos();window.scrollTo({top:0})">ver ›</button></div>`;
     else if(/TRADICIONAL|TECIDO|ATELI/i.test(o.itens_resumo || '')) acoes += `<div class="conf-ctrl"><span class="conf-nota">Tem cortina em tecido?</span><button type="button" class="conf-link" onclick="atlSalvar(${o.pedido_id},{eh_atelie:true},'Agora aparece no Ateliê.')">acompanhar no ateliê</button></div>`;
   }
-  return `<div class="ped-card${atrasado ? ' atrasado' : ''}">
-    <div class="gar-topo"><strong>${escHtml(o.cliente || 'Cliente')}</strong><button type="button" class="ped-ver" onclick="abrirPedidoVenda(${o.pedido_id})">OS ${escHtml(o.numero || '')} · ver pedido ›</button></div>
-    <div class="gar-meta">${[o.numero_fabrica ? '' + escHtml(o.numero_fabrica) : '', o.valor ? reais(o.valor) : '', fase === 'entregue' && o.data_entrega ? 'instalado em ' + diaBR(o.data_entrega) : (desde ? 'nesta fase há ' + desde + (desde > 1 ? ' dias' : ' dia') : 'nesta fase desde hoje'),
-      fase === 'producao' && prevista ? (atrasado ? 'previsão ' + prevista.toLocaleDateString('pt-BR') + ' (atrasado)' : 'previsão ' + prevista.toLocaleDateString('pt-BR')) : '', orc ? numCDP(orc.numero) : ''].filter(Boolean).join(' · ')}</div>
-    ${acoes}
+  // Pedidos mais limpo (11/12/2026, pedido da Bru): fechado mostra só o essencial e o próximo passo; tocar abre as ações
+  const prox = pedProxPasso(o, fase, { fech, ag, atrasado, prevista });
+  const aberto = PED_CARD_ABERTO === o.pedido_id;
+  const tags = [svcEhServico(o) && fase !== 'entregue' ? '<span class="ped-tag">Serviço</span>' : '', (typeof atlEhAtelie === 'function' && atlEhAtelie(o) && Number(o.situacao) !== 6) ? '<span class="ped-tag">Ateliê</span>' : ''].join('');
+  const meta = ['OS ' + escHtml(o.numero || ''), o.numero_fabrica ? escHtml(o.numero_fabrica) : '', fase === 'entregue' && o.data_entrega ? 'instalado em ' + diaBR(o.data_entrega) : (desde ? 'há ' + desde + (desde > 1 ? ' dias' : ' dia') + ' nesta fase' : 'nesta fase desde hoje')].filter(Boolean).join(' · ');
+  return `<div class="ped-card compacto${atrasado ? ' atrasado' : ''}${aberto ? ' aberto' : ''}" data-os="${o.pedido_id}">
+    <button type="button" class="ped-cab" aria-expanded="${aberto}" onclick="pedAbrirCard(${o.pedido_id})">
+      <span class="ped-cab-l1"><strong>${escHtml(o.cliente || 'Cliente')}</strong>${o.valor ? `<b class="ped-valor">${reais(o.valor)}</b>` : ''}</span>
+      <span class="ped-cab-l2">${meta}${tags}</span>
+      <span class="ped-cab-l3"><span class="selo ${prox.cls}">${escHtml(prox.selo)}</span><span class="ped-prox">${escHtml(prox.txt)}</span><span class="fila-seta">${aberto ? '‹' : '›'}</span></span>
+      ${fase !== 'entregue' && typeof pedFaixaPagamento === 'function' ? pedFaixaPagamento(o) : ''}
+    </button>
+    ${aberto ? `<div class="ped-corpo">
+      <div class="ped-corpo-topo"><span class="conf-nota">${[fase === 'producao' && prevista ? 'previsão ' + prevista.toLocaleDateString('pt-BR') + (atrasado ? ' (atrasado)' : '') : '', orc ? numCDP(orc.numero) : ''].filter(Boolean).join(' · ')}</span>
+        <button type="button" class="ped-ver" onclick="abrirPedidoVenda(${o.pedido_id})">OS ${escHtml(o.numero || '')} · ver pedido ›</button></div>
+      ${acoes}</div>` : ''}
   </div>`;
 }
+// Próximo passo de cada OS, por fase (só leitura do que já existe: fechamento, pagamento, agenda, NF)
+function pedProxPasso(o, fase, c){
+  const g = pedPagamento(o), d = (x) => new Date(x).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  if(fase === 'pagar'){
+    const f = c.fech, cb = (f && typeof fechCobranca === 'function') ? fechCobranca(f) : null;
+    if(!f || !f.os_enviada_em) return { cls: 's-esp', selo: 'Aguardando', txt: 'Enviar a OS ao cliente (Fechamento)' };
+    if(f.comprovante_em) return { cls: 's-hoje', selo: 'Conferir', txt: 'Comprovante recebido: conferir no extrato' };
+    if(cb && cb.avisarDona) return { cls: 's-atr', selo: 'Atrasado', txt: cb.dias + ' dias úteis sem pagamento: avisar a Madeleine' };
+    if(cb && cb.devida) return { cls: 's-hoje', selo: 'Hoje', txt: 'Cobrar o cliente hoje' };
+    return { cls: 's-esp', selo: 'Aguardando', txt: 'Aguardando o pagamento' + (cb && cb.proxima ? ' · cobrar ' + fechDataCurta(cb.proxima) : '') };
+  }
+  if(fase === 'fabrica') return g.producao ? { cls: 's-hoje', selo: 'Hoje', txt: 'Fazer o pedido na fábrica' } : { cls: 's-atr', selo: 'Travado', txt: (g.temSaldo ? 'Entrada ainda não conferida' : 'Pagamento ainda não conferido') + ' no extrato' };
+  if(fase === 'producao'){
+    if(c.atrasado) return { cls: 's-atr', selo: 'Atrasado', txt: 'Previsão ' + d(c.prevista) + ' vencida: cobrar a fábrica' };
+    return { cls: 's-esp', selo: 'Produção', txt: c.prevista ? 'Previsão ' + d(c.prevista) : 'Em produção na fábrica' };
+  }
+  if(fase === 'pronto'){
+    if(!o.em_maos_em) return { cls: 's-hoje', selo: 'Hoje', txt: 'Conferir os itens em mãos' };
+    if(!c.ag) return { cls: 's-hoje', selo: 'Hoje', txt: 'Propor data de instalação' };
+    if(!g.instalacao) return { cls: 's-atr', selo: 'Saldo', txt: 'Saldo não conferido: não confirmar' };
+    return { cls: 's-ok', selo: 'Agendado', txt: 'Instalação ' + d(c.ag.inicio) };
+  }
+  if(fase === 'agendado'){
+    if(!g.instalacao) return { cls: 's-atr', selo: 'Saldo', txt: 'Saldo não conferido: não confirmar a instalação' };
+    return { cls: 's-ok', selo: 'Agendado', txt: c.ag ? 'Instalação ' + d(c.ag.inicio) : 'Instalação agendada' };
+  }
+  if(fase === 'entregue'){
+    const nf = nfEstado(o);
+    if(nf === 'emitir') return { cls: 's-hoje', selo: 'NF', txt: 'Emitir a nota fiscal' };
+    if(!o.nf_enviada_em && !o.nf_fora_em) return { cls: 's-hoje', selo: 'NF', txt: 'Enviar a NF ao cliente' };
+    if(avaliacaoPendente(o)) return { cls: 's-hoje', selo: 'Hoje', txt: 'Pedir a avaliação' };
+    return { cls: 's-ok', selo: 'Feito', txt: 'Tudo certo' };
+  }
+  return { cls: 's-neu', selo: '', txt: '' };
+}
+let PED_CARD_ABERTO = null;
+function pedAbrirCard(id){ PED_CARD_ABERTO = PED_CARD_ABERTO === id ? null : id; pedRedesenhar(); }
+let PED_INFO = new Set();
+function pedInfo(k){ if(PED_INFO.has(k)) PED_INFO.delete(k); else PED_INFO.add(k); pedRedesenhar(); }
 
 // ═════════ INÍCIO ═════════
 // linhas do bloco Pedidos no Início (também usadas pela fila única "Para fazer hoje")

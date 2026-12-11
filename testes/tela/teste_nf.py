@@ -1,5 +1,14 @@
 import json, sys, datetime as dt
 from playwright.sync_api import sync_playwright
+
+# Pedidos mais limpo (11/12/2026): as ações ficam dentro do cartão; abre o cartão antes de interagir
+def CARD(pg, t):
+    el=pg.locator('.ped-card', has_text=t)
+    if el.count():
+        oid=el.first.get_attribute('data-os')
+        if oid and pg.evaluate('PED_CARD_ABERTO!==%s' % oid):
+            pg.evaluate('PED_CARD_ABERTO=%s;pedRedesenhar()' % oid); pg.wait_for_timeout(150)
+    return pg.locator('.ped-card', has_text=t)
 S=sys.argv[1] if len(sys.argv)>1 else 'shotsN'; errs=[]
 hoje=dt.date.today(); iso=lambda d: d.isoformat(); agora=dt.datetime.now(dt.timezone.utc)
 def os_(i,cli,ent_dias,**k):
@@ -33,7 +42,7 @@ with sync_playwright() as p:
     print('2 entregues na tela:', len(cards))
     for c in cards: print('   -', c.replace('\n',' | ')[:230])
     pg.screenshot(path=S+'/nf-entregues.png', full_page=True)
-    card=lambda nome: pg.locator('.ped-card', has_text=nome)
+    card=lambda nome: CARD(pg, nome)
     card('Beto ComNota').locator('button', has_text='Já enviei a NF').click(); pg.wait_for_timeout(300)
     print('3 Beto enviei → some da lista?', card('Beto ComNota').count()==0, '| gravado:', OS[1]['nf_enviada_em'] is not None)
     card('Ana SemNota').locator('button', has_text='fora do Tiny').click(); pg.wait_for_timeout(300)
