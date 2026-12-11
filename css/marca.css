@@ -1,0 +1,53 @@
+/* ═══════════════════════════════════════════════════════════════════
+   MARCA — identidade do site novo da loja (www.centraldaspersianas.com)
+   Etapa 1 (11/12/2026, aprovada pela Bru): só CORES do tema claro.
+   Carregado por ÚLTIMO (depois do visual.css). Não cria nomes novos de cor:
+   só troca o valor das variáveis que o sistema já usa. Para desfazer, basta
+   tirar este arquivo do index.html.
+   Não muda: a proposta (modelo do Word), as 4 cores de situação
+   (--atr, --hoje, --esp, --ok) e as etiquetas Decore/Real.
+   ═══════════════════════════════════════════════════════════════════ */
+:root{
+  /* fundos e superfícies */
+  --fundo:#faf6f1;            /* fundo das telas (creme do site) */
+  --superficie:#fffdfa;       /* cartões e caixas */
+  --cab:#faf6f1;              /* cabeçalho de tabelas e grupos */
+  --hover:#f2ebe3;            /* passar o mouse */
+  --s3:var(--cab);
+  /* linhas */
+  --linha:#e6ddd2;
+  --linha-suave:#f2ebe3;
+  --border2:#d8ccbf;          /* borda de campos: um tom mais forte que a linha, para o campo não sumir */
+  /* textos (contraste conferido, mínimo 4,5:1) */
+  --tinta:#1d1715;            /* 16,5 no creme */
+  --tinta-suave:#5e534c;      /* 6,9 no creme */
+  --tinta-fraca:#6f645b;      /* 5,35 no creme · 4,87 no fundo alternado (a antiga #736E66 dava 4,28 no alternado) */
+  --dourado-texto:#87591d;    /* 5,6 no creme; o dourado #b68235 do site não serve para texto (3,1) */
+  /* marca */
+  --vinho:#5a1524;
+  --vinho-escuro:#45101c;     /* botão pressionado */
+  --vinho-suave:#f3e7e5;
+  --vinho-borda:#e8d6d3;
+  --escuro:#241718;           /* tela de entrada, barra do celular */
+  --dourado:#b68235;          /* só detalhes (bordas, ícones), nunca texto */
+  /* sombra das janelas e menus que flutuam */
+  --sombra-alta:0 12px 32px rgba(20,12,10,.18);
+  --anima:cubic-bezier(.2,.8,.2,1);
+  /* etiquetas Decore/Real: travadas no valor de antes */
+  --dec-bg:#F6EBD9; --dec-bd:#E5D2B0;
+  --real:#5A4A3A; --real-bg:#F4F0EC; --real-bd:#D9CFC5;
+}
+body{background:var(--fundo)!important;color:var(--tinta)}
+::selection{background:var(--vinho-suave)}
+
+/* cores que estavam escritas direto (brancos e cinzas frios) nos lugares mais visíveis */
+.site-header{background:rgba(250,246,241,.92)!important}
+#login-screen > div.login-cartao{background:var(--superficie)!important}
+#login-screen .login-marca{color:#efe6dd}
+
+/* botão principal: pressionado usa o vinho pressionado do site */
+.btn:active,.btn-topo.pri:active,#login-btn:active,#senha-btn:active{background:var(--vinho-escuro)!important}
+
+/* janelas e menus flutuantes: a sombra do site */
+.modal-caixa,.criar-folha,.cid-lista,.busca-res{box-shadow:var(--sombra-alta)!important}
+.cid-lista{background:var(--superficie)!important}
