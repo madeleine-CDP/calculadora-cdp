@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CDP — Cálculos</title>
 <meta name="theme-color" content="#241718">
+<script>
+/* Tema (claro/escuro): aplicado antes da tela aparecer, para não piscar branco */
+(function(){
+  var t='auto'; try{ t=localStorage.getItem('cdp_tema')||'auto'; }catch(e){}
+  var h=document.documentElement;
+  if(t==='escuro') h.setAttribute('data-theme','dark');
+  else if(t==='claro') h.setAttribute('data-theme','light');
+  else h.removeAttribute('data-theme');
+  var escuro=t==='escuro'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content',escuro?'#0d0b0a':'#241718');
+})();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">

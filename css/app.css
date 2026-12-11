@@ -18,14 +18,14 @@ header{background:linear-gradient(135deg,#2B221C,#1A140F);border-bottom:1px soli
 .tab-btn{padding:11px 18px;border:none;background:none;color:var(--tx2);font-family:'Gill Sans','Gill Sans MT',Poppins,sans-serif;font-size:12.5px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .tab-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
 .btn-novo-orc{padding:8px 16px;margin:8px 10px 8px 0;border:1px solid var(--gold);background:var(--gold2);color:var(--gold);font-family:'Gill Sans','Gill Sans MT',Poppins,sans-serif;font-size:12.5px;font-weight:700;border-radius:var(--r2);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;transition:all .18s}
-.btn-novo-orc:hover{background:var(--gold);color:#FFF}
+.btn-novo-orc:hover{background:var(--vinho-botao);color:#FFF}
 .tabs-nav-divider{width:1px;align-self:stretch;margin:8px 6px;background:var(--border)}
 .tab-btn:hover:not(.active){color:var(--tx)}
 .tab-panel{display:none}.tab-panel.active{display:block}
 .wrap{max-width:1160px;margin:0 auto;padding:20px 16px}
 .card{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:16px}
 .card-title{font-family:'EB Garamond',Garamond,serif;font-size:14px;color:var(--tx);margin-bottom:3px;display:flex;align-items:center;gap:8px}
-.card-title::before{content:'';width:3px;height:15px;background:var(--gold);border-radius:2px;display:block;flex-shrink:0}
+.card-title::before{content:'';width:3px;height:15px;background:var(--vinho-botao);border-radius:2px;display:block;flex-shrink:0}
 .card-sub{font-size:11px;color:var(--tx3);margin-bottom:14px;padding-left:11px}
 .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:11px}
 .fl{display:flex;flex-direction:column;gap:4px}
