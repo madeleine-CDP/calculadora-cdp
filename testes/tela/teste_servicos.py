@@ -2,6 +2,15 @@
 import json, sys, datetime as dt
 from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import sync_playwright
+
+# Pedidos mais limpo (11/12/2026): as ações ficam dentro do cartão; abre o cartão antes de interagir
+def CARD(pg, t):
+    el=pg.locator('.ped-card', has_text=t)
+    if el.count():
+        oid=el.first.get_attribute('data-os')
+        if oid and pg.evaluate('PED_CARD_ABERTO!==%s' % oid):
+            pg.evaluate('PED_CARD_ABERTO=%s;pedRedesenhar()' % oid); pg.wait_for_timeout(150)
+    return pg.locator('.ped-card', has_text=t)
 S=sys.argv[1]; errs=[]
 agora=dt.datetime.now(dt.timezone.utc); hoje=dt.date.today()
 def os_(i,num,cli,sit,**k):
@@ -42,9 +51,9 @@ with sync_playwright() as p:
     print('  tocar abre o cartão:', pg.locator('#ped-servicos .svc-card').count())
     pg.locator('#ped-filtros .hist-chip', has_text='Serviços').click(); pg.wait_for_timeout(300)
     print('2 serviços na lista:', pg.locator('#ped-servicos .svc-card strong').all_inner_texts())
-    print('  produto normal fora de Serviços e com link:', card(pg,'Produto Normal').count()==0, pg.locator('.ped-card', has_text='Produto Normal').locator('text=acompanhar como serviço').count())
+    print('  produto normal fora de Serviços e com link:', card(pg,'Produto Normal').count()==0, CARD(pg, 'Produto Normal').locator('text=acompanhar como serviço').count())
     print('  só-serviço fora de "Fazer pedido na fábrica":', pg.locator('.ped-grupo:not(#ped-servicos) .ped-card', has_text='Lavagem Teste').count()==0)
-    print('  produto com tag nos dois lugares:', pg.locator('.ped-card', has_text='Produto Tag').count())
+    print('  produto com tag nos dois lugares:', CARD(pg, 'Produto Tag').count())
     # lavagem: retirar (sugerido), sem peça, etapas
     c=card(pg,'Lavagem'); print('3 lavagem pergunta:', c.locator('.svc-perg').first.inner_text().replace('\n',' / '))
     c.locator('text=Retirar e fazer na loja').click(); pg.wait_for_timeout(300)
@@ -64,7 +73,7 @@ with sync_playwright() as p:
     print('  desfez peça pedida:', SVC[2].get('peca_pedida_em'), '|', card(pg,'Manutencao').locator('.svc-sit').inner_text())
     pg.screenshot(path=f'{S}/shotsT/servicos_360.png', full_page=True)
     pg.locator('#ped-filtros .hist-chip', has_text='Tudo').click(); pg.wait_for_timeout(300)
-    pg.locator('.ped-card', has_text='Produto Normal').locator('text=acompanhar como serviço').click(); pg.wait_for_timeout(300)
+    CARD(pg, 'Produto Normal').locator('text=acompanhar como serviço').click(); pg.wait_for_timeout(300)
     pg.locator('#ped-filtros .hist-chip', has_text='Serviços').click(); pg.wait_for_timeout(300)
     print('5 marcado à mão:', card(pg,'Produto Normal').count(), SVC[4].get('eh_servico'))
     card(pg,'Produto Normal').locator('text=não é OS de serviço').click(); pg.wait_for_timeout(300)

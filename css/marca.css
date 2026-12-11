@@ -1,0 +1,379 @@
+/* ═══════════════════════════════════════════════════════════════════
+   MARCA — identidade do site novo da loja (www.centraldaspersianas.com)
+   Etapa 1 (11/12/2026, aprovada pela Bru): só CORES do tema claro.
+   Carregado por ÚLTIMO (depois do visual.css). Não cria nomes novos de cor:
+   só troca o valor das variáveis que o sistema já usa. Para desfazer, basta
+   tirar este arquivo do index.html.
+   Não muda: a proposta (modelo do Word), as 4 cores de situação
+   (--atr, --hoje, --esp, --ok) e as etiquetas Decore/Real.
+   ═══════════════════════════════════════════════════════════════════ */
+:root{
+  /* fundos e superfícies */
+  --fundo:#faf6f1;            /* fundo das telas (creme do site) */
+  --superficie:#fffdfa;       /* cartões e caixas */
+  --cab:#faf6f1;              /* cabeçalho de tabelas e grupos */
+  --hover:#f2ebe3;            /* passar o mouse */
+  --s3:var(--cab);
+  /* linhas */
+  --linha:#e6ddd2;
+  --linha-suave:#f2ebe3;
+  --border2:#d8ccbf;          /* borda de campos: um tom mais forte que a linha, para o campo não sumir */
+  /* textos (contraste conferido, mínimo 4,5:1) */
+  --tinta:#1d1715;            /* 16,5 no creme */
+  --tinta-suave:#5e534c;      /* 6,9 no creme */
+  --tinta-fraca:#6f645b;      /* 5,35 no creme · 4,87 no fundo alternado (a antiga #736E66 dava 4,28 no alternado) */
+  --dourado-texto:#87591d;    /* 5,6 no creme; o dourado #b68235 do site não serve para texto (3,1) */
+  /* marca */
+  --vinho:#5a1524;
+  --vinho-escuro:#45101c;     /* botão pressionado */
+  --vinho-suave:#f3e7e5;
+  --vinho-borda:#e8d6d3;
+  --escuro:#241718;           /* tela de entrada, barra do celular */
+  --dourado:#b68235;          /* só detalhes (bordas, ícones), nunca texto */
+  /* sombra das janelas e menus que flutuam */
+  --sombra-alta:0 12px 32px rgba(20,12,10,.18);
+  --anima:cubic-bezier(.2,.8,.2,1);
+  /* etiquetas Decore/Real: travadas no valor de antes */
+  --dec-bg:#F6EBD9; --dec-bd:#E5D2B0;
+  --real:#5A4A3A; --real-bg:#F4F0EC; --real-bd:#D9CFC5;
+}
+body{background:var(--fundo)!important;color:var(--tinta)}
+::selection{background:var(--vinho-suave)}
+
+/* cores que estavam escritas direto (brancos e cinzas frios) nos lugares mais visíveis */
+.site-header{background:color-mix(in srgb,var(--fundo) 92%,transparent)!important}
+#login-screen > div.login-cartao{background:var(--superficie)!important}
+#login-screen .login-marca{color:#efe6dd}
+
+/* botão principal: pressionado usa o vinho pressionado do site */
+.btn:active,.btn-topo.pri:active,#login-btn:active,#senha-btn:active{background:var(--vinho-escuro)!important}
+
+/* janelas e menus flutuantes: a sombra do site */
+.modal-caixa,.criar-folha,.cid-lista,.busca-res{box-shadow:var(--sombra-alta)!important}
+.cid-lista{background:var(--superficie)!important}
+
+/* ═══ Etapa 2 · FORMA (11/12/2026) ═══════════════════════════════════
+   Letra do site (a do próprio aparelho), cartões com canto 12px, pílula só
+   no botão principal, chips e selos. Campos e botões secundários seguem com 8px. */
+:root{
+  --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:var(--sans);        /* títulos usam a mesma letra; a Cormorant fica só no logo (imagem) e na proposta */
+  --r:12px;                   /* cartões e caixas */
+  --r2:8px;                   /* campos e botões secundários */
+  --pilula:999px;
+}
+body,button,input,select,textarea{font-family:var(--sans)!important}
+/* botão principal (vinho) e o verde de "Marcar como fechado" */
+.btn,.btn-topo.pri,#login-btn,#senha-btn,.btn-fechar-orc,.tab-mais,
+/* chips de filtro e de escolha */
+.chip,.hist-chip,.ini-etapa,.ped-vista,.ped-vista button,.painel-abas,.painel-abas button,
+/* selos e etiquetas */
+.selo,.hist-etapa,.pasta-opcao-selo,.ret-tag,.gar-st,.gar-selo,.conf-st,.cfg-tag,.ges-tag,.svc-tags span,.camp-tag,.pg-faixa span,.pedv-fase,.tab-badge,.motivo span{border-radius:var(--pilula)!important}
+/* os cartões de etapa da lista de orçamentos formam uma faixa: só a faixa tem canto */
+#hist-filtros .etapa-tile{border-radius:0!important}
+
+/* ═══ Etapa 2B · PEDIDOS MAIS LIMPO (11/12/2026) ═════════════════════
+   Cartão fechado = cliente, valor, OS/fábrica/dias, próximo passo e pagamento.
+   Tocar abre as ações. Instruções de cada fase no ⓘ do título. */
+.ped-aviso-tiny{background:none!important;padding:0!important;margin:2px 0 10px!important;font-size:12.5px;color:var(--tinta-fraca)!important}
+.ped-card.compacto{padding:0!important;gap:0!important;background:var(--superficie)!important;border:1px solid var(--linha)!important;border-left:3px solid var(--linha)!important;border-radius:var(--r)!important}
+.ped-card.compacto.atrasado{border-left-color:var(--atr)!important}
+.ped-card.compacto.aberto{box-shadow:var(--sombra-alta)}
+.ped-cab{all:unset;box-sizing:border-box;width:100%;display:flex;flex-direction:column;gap:4px;padding:11px 12px;cursor:pointer;font-family:var(--sans)}
+.ped-cab:hover{background:var(--hover)}
+.ped-cab:focus-visible{outline:2px solid var(--vinho);outline-offset:-2px}
+.ped-cab-l1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ped-cab-l1 strong{font-size:14px;font-weight:650;color:var(--tinta);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ped-valor{font-size:13.5px;font-weight:650;color:var(--tinta);white-space:nowrap}
+.ped-cab-l2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12px;color:var(--tinta-fraca)}
+.ped-tag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:var(--pilula);background:var(--vinho-suave);color:var(--vinho)}
+.ped-cab-l3{display:flex;align-items:center;gap:8px;min-width:0}
+.ped-cab-l3 .selo{flex:none}
+.ped-prox{flex:1;min-width:0;font-size:12.5px;color:var(--tinta-suave);line-height:1.3}
+.ped-cab .fila-seta{flex:none;color:var(--tinta-fraca)}
+.ped-cab .pg-faixa{margin:0}
+.ped-corpo{display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--linha-suave)}
+.ped-corpo-topo{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ped-info{all:unset;cursor:pointer;display:inline-flex;align-items:center;margin-left:6px;color:var(--tinta-fraca);vertical-align:middle}
+.ped-info:hover,.ped-info.on{color:var(--vinho)}
+.ped-dica{font-size:12.5px;line-height:1.45;color:var(--tinta-suave);background:var(--cab);border:1px solid var(--linha-suave);border-radius:var(--r2);padding:8px 10px;margin:0 0 8px}
+.ped-num{font-size:13px!important;background:var(--areia)!important;color:var(--dourado-texto);border-radius:var(--r2)!important;padding:7px 10px!important;flex-direction:row!important;gap:4px!important;cursor:help}
+@media (min-width:1100px){ #ped-filtros.em-quadro .chip-fase{display:none!important} }
+
+
+/* ═══ Etapa 3 · MODO ESCURO (11/12/2026) ══════════════════════════════
+   Chave em Configurações → Minha conta: Automático / Claro / Escuro (localStorage cdp_tema).
+   O <head> do index.html aplica data-theme="dark"/"light" no <html> antes de a tela aparecer.
+   Automático = segue o aparelho (prefers-color-scheme). A proposta fica SEMPRE clara.
+   As cores que estavam escritas direto no tema.css/visual.css viraram variáveis --k-<cor>:
+   no claro valem exatamente o que valiam; no escuro apontam para a cor equivalente. */
+:root{
+  --vinho-botao:#5a1524;--sobre-cor:#fff;      /* fundo do botão principal (no escuro: #7a2236) */
+  --k-24502f:#24502f;
+  --k-2d4a73:#2d4a73;
+  --k-2e5671:#2e5671;
+  --k-2e6b3a:#2e6b3a;
+  --k-2f5677:#2f5677;
+  --k-3f6b4f:#3f6b4f;
+  --k-4a2f68:#4a2f68;
+  --k-5a1524:#5a1524;
+  --k-5b3f7a:#5b3f7a;
+  --k-5b8db8:#5b8db8;
+  --k-6b4a2b:#6b4a2b;
+  --k-6e5c82:#6e5c82;
+  --k-7a5a00:#7a5a00;
+  --k-7d5411:#7d5411;
+  --k-7e2a22:#7e2a22;
+  --k-7fa2bd:#7fa2bd;
+  --k-8c1d18:#8c1d18;
+  --k-8c6bb1:#8c6bb1;
+  --k-b8946a:#b8946a;
+  --k-b98a95:#b98a95;
+  --k-b9cfc0:#b9cfc0;
+  --k-bbd8aa:#bbd8aa;
+  --k-bf8f00:#bf8f00;
+  --k-c0392b:#c0392b;
+  --k-c9a227:#c9a227;
+  --k-c9dacf:#c9dacf;
+  --k-cbbfb5:#cbbfb5;
+  --k-cfc7c0:#cfc7c0;
+  --k-cfe3c8:#cfe3c8;
+  --k-d5e6da:#d5e6da;
+  --k-d6d2ca:#d6d2ca;
+  --k-d8d2c6:#d8d2c6;
+  --k-d9b77a:#d9b77a;
+  --k-d9c3c8:#d9c3c8;
+  --k-d9cde6:#d9cde6;
+  --k-d9d1c7:#d9d1c7;
+  --k-e0a800:#e0a800;
+  --k-e2c48e:#e2c48e;
+  --k-e4daee:#e4daee;
+  --k-e6eef4:#e6eef4;
+  --k-e6eef6:#e6eef6;
+  --k-e7ded6:#e7ded6;
+  --k-e7e0d8:#e7e0d8;
+  --k-e8eef7:#e8eef7;
+  --k-e8f3e1:#e8f3e1;
+  --k-ead9a7:#ead9a7;
+  --k-ebd4a6:#ebd4a6;
+  --k-eedfcb:#eedfcb;
+  --k-eedfe3:#eedfe3;
+  --k-eee8e3:#eee8e3;
+  --k-eeebe8:#eeebe8;
+  --k-efe9e2:#efe9e2;
+  --k-efe9f5:#efe9f5;
+  --k-efede9:#efede9;
+  --k-eff6ec:#eff6ec;
+  --k-f0b9b3:#f0b9b3;
+  --k-f0e2c6:#f0e2c6;
+  --k-f1ece6:#f1ece6;
+  --k-f2c4be:#f2c4be;
+  --k-f3c2bc:#f3c2bc;
+  --k-f3f0ed:#f3f0ed;
+  --k-f6ebd9:#f6ebd9;
+  --k-f7f4ef:#f7f4ef;
+  --k-f7f4f1:#f7f4f1;
+  --k-fbe4e2:#fbe4e2;
+  --k-fbe9e7:#fbe9e7;
+  --k-fbedeb:#fbedeb;
+  --k-fff1c9:#fff1c9;
+  --k-fff6da:#fff6da;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;--sobre-cor:#141110;
+  --fundo:#141110; --cab:#1c1816; --hover:#262019; --superficie:#221d1b; --s3:var(--cab);
+  --linha:#3a3230; --linha-suave:#2c2523; --border2:#4d423e;
+  --tinta:#f1ebe6; --tinta-suave:#c4b8b0; --tinta-fraca:#a3978e;
+  --vinho:#f2b8c4;            /* no escuro, links e destaques usam o rosado do site, nunca o vinho */
+  --vinho-botao:#7a2236; --vinho-escuro:#651a2c;
+  --vinho-suave:#3a201d; --vinho-borda:#5a3431;
+  --dourado:#d9a967; --dourado-texto:#d9a967;
+  --areia:#2e2418; --linho:#2a2220; --escuro:#0d0b0a;
+  --gold:var(--vinho); --gold2:var(--vinho-suave);
+  --atr:#f97066; --atr-bg:#3a1714; --atr-bd:#6b2a24;
+  --hoje:#84caff; --hoje-bg:#14263b; --hoje-bd:#1f4870;
+  --esp:#fdb022; --esp-bg:#36260a; --esp-bd:#6b4a12;
+  --ok:#47cd89; --ok-bg:#0e2e1f; --ok-bd:#17553a;
+  --verde:#47cd89; --verde-suave:#0e2e1f; --red:#f97066; --grn:#47cd89; --warn:#d9a967;
+  --dec:#d9a967; --dec-bg:#33270f; --dec-bd:#6b5022;
+  --real:#d6c8ba; --real-bg:#2a2420; --real-bd:#4a3f36;
+  --sombra:0 1px 2px rgba(0,0,0,.4); --sombra-alta:0 12px 32px rgba(0,0,0,.55);
+  --k-24502f:var(--ok);
+  --k-2d4a73:var(--hoje);
+  --k-2e5671:var(--hoje);
+  --k-2e6b3a:var(--ok);
+  --k-2f5677:var(--hoje);
+  --k-3f6b4f:var(--ok);
+  --k-4a2f68:var(--vinho);
+  --k-5a1524:var(--vinho);
+  --k-5b3f7a:var(--vinho);
+  --k-5b8db8:var(--hoje);
+  --k-6b4a2b:var(--dourado-texto);
+  --k-6e5c82:var(--tinta-suave);
+  --k-7a5a00:var(--esp);
+  --k-7d5411:var(--esp);
+  --k-7e2a22:var(--atr);
+  --k-7fa2bd:var(--hoje);
+  --k-8c1d18:var(--atr);
+  --k-8c6bb1:var(--vinho);
+  --k-b8946a:var(--dourado-texto);
+  --k-b98a95:var(--vinho-borda);
+  --k-b9cfc0:var(--ok-bd);
+  --k-bbd8aa:var(--ok-bd);
+  --k-bf8f00:var(--esp);
+  --k-c0392b:var(--atr);
+  --k-c9a227:var(--esp);
+  --k-c9dacf:var(--ok-bd);
+  --k-cbbfb5:var(--border2);
+  --k-cfc7c0:var(--linha);
+  --k-cfe3c8:var(--ok-bd);
+  --k-d5e6da:var(--ok-bg);
+  --k-d6d2ca:var(--linha);
+  --k-d8d2c6:var(--linha);
+  --k-d9b77a:var(--esp-bd);
+  --k-d9c3c8:var(--vinho-borda);
+  --k-d9cde6:var(--vinho-borda);
+  --k-d9d1c7:var(--linha);
+  --k-e0a800:var(--esp);
+  --k-e2c48e:var(--esp-bd);
+  --k-e4daee:var(--vinho-suave);
+  --k-e6eef4:var(--hoje-bg);
+  --k-e6eef6:var(--hoje-bg);
+  --k-e7ded6:var(--linha);
+  --k-e7e0d8:var(--linha);
+  --k-e8eef7:var(--hoje-bg);
+  --k-e8f3e1:var(--ok-bg);
+  --k-ead9a7:var(--esp-bd);
+  --k-ebd4a6:var(--esp-bd);
+  --k-eedfcb:var(--areia);
+  --k-eedfe3:var(--vinho-suave);
+  --k-eee8e3:var(--hover);
+  --k-eeebe8:var(--cab);
+  --k-efe9e2:var(--hover);
+  --k-efe9f5:var(--vinho-suave);
+  --k-efede9:var(--cab);
+  --k-eff6ec:var(--ok-bg);
+  --k-f0b9b3:var(--atr-bd);
+  --k-f0e2c6:var(--esp-bd);
+  --k-f1ece6:var(--cab);
+  --k-f2c4be:var(--atr-bd);
+  --k-f3c2bc:var(--atr-bd);
+  --k-f3f0ed:var(--cab);
+  --k-f6ebd9:var(--areia);
+  --k-f7f4ef:var(--cab);
+  --k-f7f4f1:var(--cab);
+  --k-fbe4e2:var(--atr-bg);
+  --k-fbe9e7:var(--atr-bg);
+  --k-fbedeb:var(--atr-bg);
+  --k-fff1c9:var(--esp-bg);
+  --k-fff6da:var(--esp-bg);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+  color-scheme:dark;--sobre-cor:#141110;
+  --fundo:#141110; --cab:#1c1816; --hover:#262019; --superficie:#221d1b; --s3:var(--cab);
+  --linha:#3a3230; --linha-suave:#2c2523; --border2:#4d423e;
+  --tinta:#f1ebe6; --tinta-suave:#c4b8b0; --tinta-fraca:#a3978e;
+  --vinho:#f2b8c4;            /* no escuro, links e destaques usam o rosado do site, nunca o vinho */
+  --vinho-botao:#7a2236; --vinho-escuro:#651a2c;
+  --vinho-suave:#3a201d; --vinho-borda:#5a3431;
+  --dourado:#d9a967; --dourado-texto:#d9a967;
+  --areia:#2e2418; --linho:#2a2220; --escuro:#0d0b0a;
+  --gold:var(--vinho); --gold2:var(--vinho-suave);
+  --atr:#f97066; --atr-bg:#3a1714; --atr-bd:#6b2a24;
+  --hoje:#84caff; --hoje-bg:#14263b; --hoje-bd:#1f4870;
+  --esp:#fdb022; --esp-bg:#36260a; --esp-bd:#6b4a12;
+  --ok:#47cd89; --ok-bg:#0e2e1f; --ok-bd:#17553a;
+  --verde:#47cd89; --verde-suave:#0e2e1f; --red:#f97066; --grn:#47cd89; --warn:#d9a967;
+  --dec:#d9a967; --dec-bg:#33270f; --dec-bd:#6b5022;
+  --real:#d6c8ba; --real-bg:#2a2420; --real-bd:#4a3f36;
+  --sombra:0 1px 2px rgba(0,0,0,.4); --sombra-alta:0 12px 32px rgba(0,0,0,.55);
+  --k-24502f:var(--ok);
+  --k-2d4a73:var(--hoje);
+  --k-2e5671:var(--hoje);
+  --k-2e6b3a:var(--ok);
+  --k-2f5677:var(--hoje);
+  --k-3f6b4f:var(--ok);
+  --k-4a2f68:var(--vinho);
+  --k-5a1524:var(--vinho);
+  --k-5b3f7a:var(--vinho);
+  --k-5b8db8:var(--hoje);
+  --k-6b4a2b:var(--dourado-texto);
+  --k-6e5c82:var(--tinta-suave);
+  --k-7a5a00:var(--esp);
+  --k-7d5411:var(--esp);
+  --k-7e2a22:var(--atr);
+  --k-7fa2bd:var(--hoje);
+  --k-8c1d18:var(--atr);
+  --k-8c6bb1:var(--vinho);
+  --k-b8946a:var(--dourado-texto);
+  --k-b98a95:var(--vinho-borda);
+  --k-b9cfc0:var(--ok-bd);
+  --k-bbd8aa:var(--ok-bd);
+  --k-bf8f00:var(--esp);
+  --k-c0392b:var(--atr);
+  --k-c9a227:var(--esp);
+  --k-c9dacf:var(--ok-bd);
+  --k-cbbfb5:var(--border2);
+  --k-cfc7c0:var(--linha);
+  --k-cfe3c8:var(--ok-bd);
+  --k-d5e6da:var(--ok-bg);
+  --k-d6d2ca:var(--linha);
+  --k-d8d2c6:var(--linha);
+  --k-d9b77a:var(--esp-bd);
+  --k-d9c3c8:var(--vinho-borda);
+  --k-d9cde6:var(--vinho-borda);
+  --k-d9d1c7:var(--linha);
+  --k-e0a800:var(--esp);
+  --k-e2c48e:var(--esp-bd);
+  --k-e4daee:var(--vinho-suave);
+  --k-e6eef4:var(--hoje-bg);
+  --k-e6eef6:var(--hoje-bg);
+  --k-e7ded6:var(--linha);
+  --k-e7e0d8:var(--linha);
+  --k-e8eef7:var(--hoje-bg);
+  --k-e8f3e1:var(--ok-bg);
+  --k-ead9a7:var(--esp-bd);
+  --k-ebd4a6:var(--esp-bd);
+  --k-eedfcb:var(--areia);
+  --k-eedfe3:var(--vinho-suave);
+  --k-eee8e3:var(--hover);
+  --k-eeebe8:var(--cab);
+  --k-efe9e2:var(--hover);
+  --k-efe9f5:var(--vinho-suave);
+  --k-efede9:var(--cab);
+  --k-eff6ec:var(--ok-bg);
+  --k-f0b9b3:var(--atr-bd);
+  --k-f0e2c6:var(--esp-bd);
+  --k-f1ece6:var(--cab);
+  --k-f2c4be:var(--atr-bd);
+  --k-f3c2bc:var(--atr-bd);
+  --k-f3f0ed:var(--cab);
+  --k-f6ebd9:var(--areia);
+  --k-f7f4ef:var(--cab);
+  --k-f7f4f1:var(--cab);
+  --k-fbe4e2:var(--atr-bg);
+  --k-fbe9e7:var(--atr-bg);
+  --k-fbedeb:var(--atr-bg);
+  --k-fff1c9:var(--esp-bg);
+  --k-fff6da:var(--esp-bg);
+  }
+}
+
+/* regras que só valem no escuro */
+:root[data-theme="dark"] body{background:var(--fundo)!important;color:var(--tinta)}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background-color:var(--superficie);color:var(--tinta);border-color:var(--linha)}
+:root[data-theme="dark"] input::placeholder,:root[data-theme="dark"] textarea::placeholder{color:var(--tinta-fraca)}
+:root[data-theme="dark"] img.nav-logo,:root[data-theme="dark"] .site-header img[src*="logo-11663b57"]{content:url(../assets/logo-707781e4.png)}
+:root[data-theme="dark"] #proposta-preview,:root[data-theme="dark"] #proposta-doc{background:#fff!important;color:#1d1715;color-scheme:light}
+:root[data-theme="dark"] #login-screen > div.login-cartao{background:var(--superficie)!important}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) body{background:var(--fundo)!important;color:var(--tinta)}
+  :root:not([data-theme="light"]) input,:root:not([data-theme="light"]) select,:root:not([data-theme="light"]) textarea{background-color:var(--superficie);color:var(--tinta);border-color:var(--linha)}
+  :root:not([data-theme="light"]) input::placeholder,:root:not([data-theme="light"]) textarea::placeholder{color:var(--tinta-fraca)}
+  :root:not([data-theme="light"]) img.nav-logo,:root:not([data-theme="light"]) .site-header img[src*="logo-11663b57"]{content:url(../assets/logo-707781e4.png)}
+  :root:not([data-theme="light"]) #proposta-preview,:root:not([data-theme="light"]) #proposta-doc{background:#fff!important;color:#1d1715;color-scheme:light}
+  :root:not([data-theme="light"]) #login-screen > div.login-cartao{background:var(--superficie)!important}
+}
+/* a proposta e a impressão continuam iguais ao Word, sempre claras */
+@media print{:root{color-scheme:light}}

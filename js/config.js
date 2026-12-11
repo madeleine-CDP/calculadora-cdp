@@ -82,6 +82,22 @@ async function abrirConfig(secao){
   renderConfig();
   if(secao){ setTimeout(() => { const el = document.getElementById('cfg-' + secao); if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); }
 }
+// Aparência (claro/escuro): guardada só neste aparelho; o script no <head> aplica antes da tela aparecer
+function temaAtual(){ try{ return localStorage.getItem('cdp_tema') || 'auto'; }catch(e){ return 'auto'; } }
+function aplicarTema(t){
+  const h = document.documentElement;
+  if(t === 'escuro') h.setAttribute('data-theme','dark');
+  else if(t === 'claro') h.setAttribute('data-theme','light');
+  else h.removeAttribute('data-theme');
+  const escuro = t === 'escuro' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  const m = document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content', escuro ? '#0d0b0a' : '#241718');
+}
+function mudarTema(t){
+  try{ if(t === 'auto') localStorage.removeItem('cdp_tema'); else localStorage.setItem('cdp_tema', t); }catch(e){}
+  aplicarTema(t); renderConfig();
+}
+try{ window.matchMedia && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if(temaAtual() === 'auto') aplicarTema('auto'); }); }catch(e){}
+
 async function renderConfig(){
   const box = $('cfg-conteudo'); if(!box) return;
   const a = (typeof AUTH !== 'undefined' && AUTH) || {};
@@ -95,6 +111,9 @@ async function renderConfig(){
         <button type="button" class="btn-outline" onclick="mostrarTrocaSenha(false)">Trocar minha senha</button>
         <button type="button" class="btn-outline" onclick="logout()">Sair do sistema</button>
       </div>
+      <div class="cfg-linha"><div><strong>Aparência</strong><span>Automático segue o celular ou o computador. Fica guardado neste aparelho.</span></div></div>
+      <div class="cfg-tema" role="radiogroup" aria-label="Aparência">${[['auto','Automático'],['claro','Claro'],['escuro','Escuro']].map(([v,t]) =>
+        `<button type="button" class="hist-chip${temaAtual()===v?' on':''}" role="radio" aria-checked="${temaAtual()===v}" onclick="mudarTema('${v}')">${t}</button>`).join('')}</div>
     </section>
     ${g ? `
     <section class="cfg-bloco">

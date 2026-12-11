@@ -1,6 +1,15 @@
 # Ateliê (cortina em tecido) na aba Pedidos, com banco e Olist SIMULADOS.
 import json, sys, datetime as dt
 from playwright.sync_api import sync_playwright
+
+# Pedidos mais limpo (11/12/2026): as ações ficam dentro do cartão; abre o cartão antes de interagir
+def CARD(pg, t):
+    el=pg.locator('.ped-card', has_text=t)
+    if el.count():
+        oid=el.first.get_attribute('data-os')
+        if oid and pg.evaluate('PED_CARD_ABERTO!==%s' % oid):
+            pg.evaluate('PED_CARD_ABERTO=%s;pedRedesenhar()' % oid); pg.wait_for_timeout(150)
+    return pg.locator('.ped-card', has_text=t)
 S=sys.argv[1]; errs=[]
 agora=dt.datetime.now(dt.timezone.utc); hoje=dt.date.today()
 def os_(i,num,cli,sit,**k):
@@ -41,7 +50,7 @@ with sync_playwright() as p:
     pg.click('.tab-btn[data-tab=ped]'); pg.wait_for_timeout(1300)
     print('1 Tudo: linhas do ateliê:', pg.locator('#ped-atelie .svc-linha strong, #ped-atelie .svc-linha b').all_inner_texts())
     print('  chip:', pg.locator('#ped-filtros .hist-chip', has_text='Ateliê').inner_text().replace('\n',' '))
-    print('  sem tag tem o link:', pg.locator('.ped-card', has_text='Tecido Sem Tag').locator('text=acompanhar no ateliê').count())
+    print('  sem tag tem o link:', CARD(pg, 'Tecido Sem Tag').locator('text=acompanhar no ateliê').count())
     pg.locator('#ped-filtros .hist-chip', has_text='Ateliê').click(); pg.wait_for_timeout(300)
     c=lambda t: pg.locator('#ped-atelie .atl-card', has_text=t)
     print('2 cartões:', pg.locator('#ped-atelie .atl-card strong').all_inner_texts())

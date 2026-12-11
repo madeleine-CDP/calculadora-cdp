@@ -4,6 +4,7 @@ Nada aqui toca em dados reais: o banco (Supabase), o Olist e a Agenda são **sim
 
 ## 1. Testes de tela (obrigatórios antes de propor aprovação)
 - Pasta `testes/tela/` — um arquivo por módulo (Playwright em Python + Chromium já instalado no ambiente).
+- Ambiente novo sem o Playwright de Python: `pip install --break-system-packages playwright==1.63.0` (mesma versão do Node) e rodar com `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers` (usa o Chromium já instalado; não rodar `playwright install`).
 - Rodar: `bash testes/rodar_tela.sh` (sobe um servidor local na porta 8766 e roda todos).
 - Cada teste deve terminar com `ERROS JS: []` e sem `Traceback`.
 - A maioria roda em largura de celular (360px); `teste_etapa1.py` testa também o computador (1366px).
