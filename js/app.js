@@ -3096,7 +3096,7 @@ function gerarProposta(){
           <td style="${C_ROT}">INSCRIÇÃO ESTADUAL E MUNICIPAL:</td>
         </tr>
         <tr>
-          <td style="${C_VAL};color:#011830">R. Dom Vital, 191 - Loja C - Piedade, Jaboatão dos Guararapes - PE, CEP: 54420-190.</td>
+          <td style="${C_VAL};color:#011830">Galeria Shopping Village - Av. Bernardo Vieira de Melo, 3310 - Piedade, Jaboatão dos Guararapes - PE, CEP: 54410-010.</td>
           <td style="${C_VAL}">0390578-01 | 959.598-8</td>
         </tr>
         <tr><td colspan="2" style="${C_ROT}">HORÁRIOS DE ATENDIMENTO:</td></tr>
