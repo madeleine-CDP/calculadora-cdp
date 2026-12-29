@@ -36,4 +36,5 @@ Nada aqui toca em dados reais: o banco (Supabase), o Olist e a Agenda são **sim
   Resultado esperado quando a fórmula NÃO mudou: `iguais: 288, diferentes: 0` e `Erros de JavaScript — original: 0 | nova: 0`.
 - `teste_reducao.js ANTES/index.html DEPOIS/index.html` — limite da redução de peso da Decore (1,80m / 2,00m).
 - `teste_reajuste.js index.html` — reajuste pela tela (+10% → à vista ~+10%; desfazer = idêntico).
+- `teste_comparacao_proposta.js` — a comparação entre fábricas bloqueia tecido que não alcança a largura (como o cálculo normal) e a proposta mostra nome/detalhamento como texto (varredura de 29/12/2026).
 - Para mudança de fórmula, mostrar à Bru a tabela antes × depois (Rolô, Romana, Vertical, Horizontal, Double Vision, Cortina Tradicional CDP).

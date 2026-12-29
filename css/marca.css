@@ -377,3 +377,11 @@ body,button,input,select,textarea{font-family:var(--sans)!important}
 }
 /* a proposta e a impressão continuam iguais ao Word, sempre claras */
 @media print{:root{color-scheme:light}}
+
+/* Celular: botões pequenos ganham área de toque de ~40px (varredura de 29/12/2026). Só o tamanho do toque muda. */
+@media (max-width:720px){
+  .usuario-nome,.busca-bt-cel,.topo-ret{min-width:40px;min-height:40px}
+  .passos li > button{min-height:40px}
+  .conf-link{min-height:40px;display:inline-flex;align-items:center;padding-left:8px;padding-right:8px}
+  .novo-sem-local{min-height:40px}
+}
