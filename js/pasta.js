@@ -191,8 +191,11 @@ function linhasDescritivo(item){
 // Item calculado com uma tabela que não é mais a vigente → avisa para recalcular
 function avisoTabelaItem(item){
   const atual = (typeof TABELAS_INFO !== 'undefined' && TABELAS_INFO[item.fab]) ? TABELAS_INFO[item.fab].tabela : null;
-  if(!item.tabelaVer || !atual || item.tabelaVer === atual) return '';
-  return `<div class="pasta-alerta">${ic('alerta',14)} Calculado com a tabela de ${escHtml(item.tabelaVer)}; a vigente agora é ${escHtml(atual)}. Toque em editar ${ic('editar',13)} e adicione de novo para recalcular.</div>`;
+  // Impostos mudaram desde o cálculo (ex.: Real sem IPI/ICMS-ST antes de 29/12/2026): só avisa, não recalcula sozinho
+  const impVelho = typeof impItemDesatualizado === 'function' && impItemDesatualizado(item);
+  const avisoImp = impVelho ? `<div class="pasta-alerta">${ic('alerta',14)} Calculado ${item.fab === 'real' && !(item.full && item.full.impostoValor > 0) ? 'sem o IPI e o ICMS-ST da Real' : 'com impostos diferentes dos de agora'}: o custo real é maior. Toque em editar ${ic('editar',13)} e adicione de novo para recalcular.</div>` : '';
+  if(!item.tabelaVer || !atual || item.tabelaVer === atual) return avisoImp;
+  return avisoImp + `<div class="pasta-alerta">${ic('alerta',14)} Calculado com a tabela de ${escHtml(item.tabelaVer)}; a vigente agora é ${escHtml(atual)}. Toque em editar ${ic('editar',13)} e adicione de novo para recalcular.</div>`;
 }
 
 // ── Pasta organizada por Vão e Opção (12/11/2026) ──

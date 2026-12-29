@@ -33,9 +33,53 @@ const IMPOSTOS_PE = {
   "acessorio_alum": {ipi:0.0325,st:0.0987}
 };
 
-function getImpostos(tipoProd) {
+// Impostos de PE por fábrica e tipo de material (29/12/2026, pedido da Bru).
+// A Real também cobra IPI e ICMS-ST (antes o sistema considerava "já inclusos"): conferido no portal da Real
+// com o CDP-0039 (horizontal 25mm alumínio: IPI 3,25% e ST 9,87% sobre valor + IPI).
+// Estes são os valores padrão; a gestora pode mudar pela tela (Configurações → Tabelas de preço → Impostos),
+// guardado em configuracoes.impostos e aplicado por aplicarImpostosConfig() em js/tabelas.js.
+const IMPOSTOS_PADRAO = {
+  dec:  JSON.parse(JSON.stringify(IMPOSTOS_PE)),
+  real: JSON.parse(JSON.stringify(IMPOSTOS_PE))
+};
+const IMPOSTOS_FAB = JSON.parse(JSON.stringify(IMPOSTOS_PADRAO));
+
+function getImpostos(tipoProd, fab) {
   if(!tipoProd) return {ipi:0,st:0};
-  return IMPOSTOS_PE[tipoProd] || {ipi:0,st:0};
+  const tabela = IMPOSTOS_FAB[fab || 'dec'];
+  return (tabela && tabela[tipoProd]) || {ipi:0,st:0};
+}
+
+// Valor dos impostos sobre o valor já com desconto (de uma peça).
+// IPI = valor × IPI; ICMS-ST = (valor + IPI) × ST.
+// Real: o portal arredonda cada peça nos centavos (valor, IPI e ST) — só quando o produto tem imposto.
+function impostosFabrica(fab, valorDesc, imp) {
+  imp = imp || {ipi:0,st:0};
+  if(fab !== 'dec' && fab !== 'real') return {base:valorDesc, ipi:0, st:0, total:0};
+  if(!(imp.ipi > 0 || imp.st > 0)) return {base:valorDesc, ipi:0, st:0, total:0};
+  if(fab === 'real'){
+    const c = x => Math.round((x + Number.EPSILON) * 100) / 100;
+    const base = c(valorDesc), ipi = c(base * imp.ipi), st = c((base + ipi) * imp.st);
+    return {base, ipi, st, total: ipi + st};
+  }
+  const ipi = valorDesc * imp.ipi, st = valorDesc * (1 + imp.ipi) * imp.st;
+  return {base:valorDesc, ipi, st, total: ipi + st};
+}
+
+function descImpostos(imp) {
+  if(!imp || !(imp.ipi > 0 || imp.st > 0)) return '';
+  const p = x => (x * 100).toFixed(2).replace('.', ',') + '%';
+  return 'IPI ' + p(imp.ipi) + (imp.st > 0 ? ' + ICMS-ST ' + p(imp.st) : '');
+}
+
+// Item salvo com alíquotas diferentes das de agora (ex.: itens da Real calculados antes de 29/12/2026, sem impostos)
+function impItemDesatualizado(item) {
+  const f = item && item.full;
+  const fab = item && (item.fab || (item.fabrica === 'Decore' ? 'dec' : item.fabrica === 'Real' ? 'real' : null));
+  if(!f || !f.tipoImp || (fab !== 'dec' && fab !== 'real')) return false;
+  const agora = getImpostos(f.tipoImp, fab);
+  const usado = (f.impostoValor > 0 && f.imp) ? f.imp : {ipi:0, st:0};
+  return Math.abs((agora.ipi||0) - (usado.ipi||0)) > 1e-9 || Math.abs((agora.st||0) - (usado.st||0)) > 1e-9;
 }
 
 // Tipo de imposto por produto+familia

@@ -70,6 +70,7 @@ async function carregarAjustesPreco(){
     PRECOS_AJUSTES = await r.json();
     aplicarAjustesPreco();
     if(typeof carregarCampanhas === 'function') await carregarCampanhas();
+    await carregarImpostosConfig();
     return true;
   }catch(e){ return false; }
 }
@@ -104,6 +105,7 @@ function renderTabelasPreco(){
     <div class="hist-filtros">${[['dec','Decore'],['real','Real']].map(([f,n]) => `<button type="button" class="hist-chip${TP_FAB===f?' on':''}" onclick="TP_FAB='${f}';TP_EDITADOS={};renderTabelasPreco();renderLotes()">${n}</button>`).join('')}</div>
     <div class="tp-versao">${ic('calendario',15)} <span>Tabela em uso: <b>${escHtml(info.tabela || '')}</b>${info.data ? ' · ' + escHtml(info.rotulo || '') + ' ' + escHtml(info.data) : ''}${ativos ? ' · ' + ativos + ' preço' + (ativos > 1 ? 's' : '') + ' ajustado' + (ativos > 1 ? 's' : '') + ' pela tela' : ''}</span></div>
     ${typeof blocoCampanhas === 'function' ? blocoCampanhas(TP_FAB) : ''}
+    ${blocoImpostos(TP_FAB)}
     ${PRECOS_OBSOLETOS ? `<div class="tp-aviso">${ic('info',15)} ${PRECOS_OBSOLETOS} ajuste(s) antigo(s) deixaram de valer porque a tabela base foi atualizada depois.</div>` : ''}
 
     <div class="card tp-card">
@@ -264,4 +266,93 @@ function desfazerLote(lote){
       fecharModal(); await carregarAjustesPreco(); renderTabelasPreco(); carregarLotes();
       avisoTopo('Reajuste desfeito.');
     });
+}
+
+// ═════════ IMPOSTOS DE PE (IPI e ICMS-ST) PELA TELA (pedido da Bru, 29/12/2026) ═════════
+// Padrão no código (IMPOSTOS_PADRAO em js/precos.js); a gestora muda aqui por fábrica e tipo de material.
+// Guardado em configuracoes (chave 'impostos', valor {dec:{tipo:{ipi,st}}, real:{…}}), sem tabela nova.
+// Só vale para os próximos cálculos: orçamentos salvos não mudam (o item com alíquota antiga ganha o aviso "recalcular").
+const IMP_TIPOS = [
+  ['aluminio', 'Alumínio'], ['pvc', 'PVC'], ['tecido', 'Tecido'], ['madeira', 'Madeira / Bambu'], ['celular', 'Celular']
+];
+let IMP_CONFIG = null, IMP_DESFAZER = null, IMP_EDITANDO = false;
+
+function aplicarImpostosConfig(){
+  ['dec', 'real'].forEach(fab => {
+    const alvo = IMPOSTOS_FAB[fab];
+    Object.keys(alvo).forEach(t => delete alvo[t]);
+    Object.assign(alvo, JSON.parse(JSON.stringify(IMPOSTOS_PADRAO[fab])));
+    const cfg = IMP_CONFIG && IMP_CONFIG[fab];
+    if(cfg) Object.keys(cfg).forEach(t => {
+      const v = cfg[t] || {}, ipi = Number(v.ipi), st = Number(v.st);
+      if(ipi >= 0 && ipi < 1 && st >= 0 && st < 1) alvo[t] = { ipi, st };
+    });
+  });
+}
+async function carregarImpostosConfig(){
+  try{
+    const r = await sbFetch('/rest/v1/configuracoes?select=*&chave=eq.impostos');
+    if(!r.ok) return false;
+    const l = await r.json();
+    IMP_CONFIG = (l[0] && l[0].valor) || null;
+    IMP_INFO = l[0] ? { por: l[0].atualizado_por, em: l[0].atualizado_em } : null;
+    aplicarImpostosConfig();
+    return true;
+  }catch(e){ return false; }
+}
+let IMP_INFO = null;
+const impPct = x => (Math.round(Number(x || 0) * 1e6) / 1e4).toLocaleString('pt-BR', { maximumFractionDigits: 4 });
+function impProdutosDoTipo(fab, tipo){
+  const db = fab === 'real' ? DB_REAL : DB_DECORE, l = [];
+  Object.keys(db).forEach(k => { const [, prod, fam] = k.split('|'); const t = db[k].tipoImp || getTipoImposto(prod, fam); if(t === tipo) l.push(prod.replace(/^(PERSIANA|CORTINA) /, '') + ' ' + fam); });
+  return l;
+}
+function blocoImpostos(fab){
+  const tab = IMPOSTOS_FAB[fab], pad = IMPOSTOS_PADRAO[fab];
+  const tipos = IMP_TIPOS.filter(([t]) => impProdutosDoTipo(fab, t).length);
+  const mudou = t => Math.abs(tab[t].ipi - pad[t].ipi) > 1e-9 || Math.abs(tab[t].st - pad[t].st) > 1e-9;
+  return `<div class="card tp-card imp-card" id="imp-bloco">
+    <div class="tp-tit">Impostos de PE <span>(IPI e ICMS-ST que a ${fab === 'real' ? 'Real' : 'Decore'} soma no pedido)</span></div>
+    <div class="conf-nota">O IPI é calculado sobre o valor já com desconto; o ICMS-ST, sobre o valor com desconto + IPI. O custo com impostos é a base do preço de venda (à vista, tabela e cartão).</div>
+    <div class="imp-lista">${tipos.map(([t, nome]) => `<div class="imp-l">
+      <div class="imp-l-tx"><b>${escHtml(nome)}</b>${mudou(t) ? ' <span class="selo s-esp">alterado</span>' : ''}<div class="conf-nota">${escHtml(impProdutosDoTipo(fab, t).join(' · '))}</div></div>
+      ${IMP_EDITANDO ? `<label class="imp-campo"><span>IPI %</span><input id="imp-${t}-ipi" inputmode="decimal" value="${impPct(tab[t].ipi)}"></label>
+        <label class="imp-campo"><span>ICMS-ST %</span><input id="imp-${t}-st" inputmode="decimal" value="${impPct(tab[t].st)}"></label>`
+      : `<div class="imp-val">IPI <b>${impPct(tab[t].ipi)}%</b> · ST <b>${impPct(tab[t].st)}%</b></div>`}
+    </div>`).join('')}</div>
+    ${IMP_INFO && IMP_INFO.por ? `<div class="conf-nota">Última mudança: ${escHtml(IMP_INFO.por)}${IMP_INFO.em ? ' em ' + new Date(IMP_INFO.em).toLocaleDateString('pt-BR') : ''}.</div>` : ''}
+    ${IMP_EDITANDO ? `<div class="camp-form-bts"><button type="button" class="btn" onclick="impSalvar('${fab}')">${ic('ok',16)} Salvar impostos</button>
+        <button type="button" class="btn-outline" onclick="IMP_EDITANDO=false;impRedesenhar()">Cancelar</button>
+        <button type="button" class="conf-link" onclick="impVoltarPadrao('${fab}')">voltar ao padrão</button></div>
+        <div class="conf-nota">Vale para os próximos cálculos. Orçamentos já salvos não mudam: os itens com imposto antigo ganham o aviso "recalcular".</div>`
+      : `<button type="button" class="btn-outline camp-nova" onclick="IMP_EDITANDO=true;impRedesenhar()">${ic('editar',15)} Mudar alíquotas</button>`}
+  </div>`;
+}
+function impRedesenhar(){ const b = $('imp-bloco'); if(b) b.outerHTML = blocoImpostos(TP_FAB); }
+async function impGravar(valor, msg){
+  const r = await sbFetch('/rest/v1/configuracoes?on_conflict=chave', { method: 'POST', headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify({ chave: 'impostos', valor }) });
+  if(!r.ok){ avisoTopo('Não foi possível salvar os impostos agora.'); return false; }
+  try{ const l = await r.json(); if(l && l[0]) IMP_INFO = { por: l[0].atualizado_por, em: l[0].atualizado_em }; }catch(e){}
+  IMP_CONFIG = valor; aplicarImpostosConfig(); IMP_EDITANDO = false; impRedesenhar();
+  if(msg) avisoTopo(msg);
+  return true;
+}
+function impValorAtual(){ return { dec: JSON.parse(JSON.stringify(IMPOSTOS_FAB.dec)), real: JSON.parse(JSON.stringify(IMPOSTOS_FAB.real)) }; }
+async function impSalvar(fab){
+  const novo = impValorAtual();
+  for(const [t, nome] of IMP_TIPOS){
+    const ei = $('imp-' + t + '-ipi'), es = $('imp-' + t + '-st');
+    if(!ei || !es) continue;
+    const ipi = numDoTexto(ei.value || '0'), st = numDoTexto(es.value || '0');
+    if(!(ipi >= 0 && ipi < 50) || !(st >= 0 && st < 50)){ avisoTopo('Confira as alíquotas de ' + nome + ': use números entre 0 e 50 (ex.: 3,25).'); return; }
+    novo[fab][t] = { ipi: Math.round(ipi * 1e4) / 1e6, st: Math.round(st * 1e4) / 1e6 };
+  }
+  IMP_DESFAZER = impValorAtual();
+  await impGravar(novo, 'Impostos salvos. Os próximos cálculos já usam as alíquotas novas. <button type="button" class="aviso-desfazer" onclick="impGravar(IMP_DESFAZER,\'Desfeito.\')">desfazer</button>');
+}
+async function impVoltarPadrao(fab){
+  const novo = impValorAtual();
+  novo[fab] = JSON.parse(JSON.stringify(IMPOSTOS_PADRAO[fab]));
+  IMP_DESFAZER = impValorAtual();
+  await impGravar(novo, 'Impostos da ' + (fab === 'real' ? 'Real' : 'Decore') + ' voltaram ao padrão. <button type="button" class="aviso-desfazer" onclick="impGravar(IMP_DESFAZER,\'Desfeito.\')">desfazer</button>');
 }

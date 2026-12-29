@@ -37,8 +37,8 @@ Estas fórmulas foram confirmadas pela Bru. Qualquer mudança exige confirmaçã
 - Redução de peso automática na Rolô e Double Vision: largura **≥ 1,80m** OU altura **≥ 2,00m** (maior **ou igual**, confirmado pela Bru em 07/10/2026, como no guia da Decore) → +R$ 75,00 por peça, sem desconto.
 
 ### Real Persianas
-- Tabela vigente: **Agosto/2026**. Impostos já inclusos no preço.
-- **Custo** = metragem × preço/m² × 0,80 (20%).
+- Tabela vigente: **Agosto/2026**.
+- **Custo** = metragem × preço/m² × 0,80 (20%) **+ impostos de PE** (desde 29/12/2026, pedido da Bru: antes o sistema considerava "já inclusos" e o custo saía menor que o portal). Mesma conta da Decore: IPI = valor com desconto × IPI; ICMS-ST = (valor com desconto + IPI) × ST. Na Real o valor, o IPI e o ST de cada peça são arredondados nos centavos, como o portal (`impostosFabrica()` em `js/precos.js`). Alíquotas padrão iguais às da Decore: alumínio (horizontal 16/25/50mm alumínio) IPI 3,25% + ST 9,87%; PVC (vertical PVC, horizontal 50mm PVC) IPI 3,25% sem ST (**PVC ainda não conferido no portal**); tecido, madeira/bambu e celular sem imposto. Conferido no portal com o CDP-0039: 1,14×1,16 Básico Color Normal = R$ 159,28; as 10 peças = R$ 1.595,55. Acessórios da Real continuam sem imposto (não conferido). Teste: `testes/calculos/teste_impostos_real.js` e `testes/tela/teste_impostos.py`.
 - **À vista** = custo × 2 × 0,975 (desconto extra de 2,5%, só na Real).
 - Tabela e cartão são recalculados a partir desse à vista menor.
 - **Rolô com altura acima de 2,00m:** +R$ 20,00 por peça no preço de tabela, com os 20% de desconto (= +R$ 16 no custo). Conferido no portal da Real em 21/11/2026 (2,00m não paga, 2,01m paga; não depende do tubo: 2,00×1,80 com tubo 40mm não paga) e aprovado pela Bru. `extraAlturaReal()`, aplicada no cálculo normal (`calcAccCost()`) e na comparação entre fábricas. Com isso os 9 casos testados (BK Pinpoint) batem centavo a centavo com o custo do portal.
@@ -99,7 +99,7 @@ Dentro do código:
 
 - `DB_DECORE`, `DB_REAL`: preços por produto, família e coleção (`p` = preço/m², `fw` = largura máxima do tecido, 99 = sem limite).
 - `ACC_DECORE`, `ACC_REAL`: acessórios e opcionais. Campos especiais: `maxLarg` (largura máxima), `incompatCom` (lista de ids que não podem ser marcados juntos, ex.: Trilho da Rolô Móvel x Barra Comum; os 6 bandôs do Painel entre si), `semReducao` (Box 70 x redução de peso), `unit:'m2-dif'` + `precoPorCol` + `impProduto` (cobra a diferença para o preço do m² de outra versão da coleção, com os impostos da persiana: cabeçote/base revestido da horizontal 25mm Decore; fica fora da comparação entre fábricas).
-- `IMPOSTOS_PE`, `getTipoImposto()`: impostos da Decore.
+- `IMPOSTOS_PE`, `getTipoImposto()`: alíquotas padrão por tipo de material. `IMPOSTOS_PADRAO`/`IMPOSTOS_FAB` = por fábrica (`getImpostos(tipo, fab)`); a gestora muda pela tela em Configurações → Tabelas de preço → **Impostos de PE** (por fábrica e tipo de material; guardado em `configuracoes`, chave `impostos`; `aplicarImpostosConfig()` em `js/tabelas.js`; com desfazer e "voltar ao padrão"). Só vale para cálculos novos: item salvo com alíquota diferente da atual ganha o aviso "recalcular" na pasta e entra na lista da Gestão (`impItemDesatualizado()`), sem mudar sozinho.
 - `TUBOS_REAL`: tubos da Real. A largura do tecido de cada coleção é o campo `fw` dentro de `DB_*`.
 - `STATE`: estado da tela. `calcular()` é o cálculo principal.
 - Carrinho e orçamentos: `editarItemCarrinho()` (restaura cascata, acessórios via `accSelections`, extras) e `reopenOrc()` (usa `EDITING_ORC_ID` para ATUALIZAR em vez de duplicar).
