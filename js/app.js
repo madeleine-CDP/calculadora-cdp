@@ -1350,13 +1350,15 @@ function toggleCompare(){
     Object.keys(otherData.subCols).forEach(sub => {
       html += `<optgroup label="${sub}">`;
       Object.keys(otherData.subCols[sub]).forEach(c => {
-        html += `<option value="${sub}||${c}">[${sub}] ${c}</option>`;
+        const fwS = otherData.subCols[sub][c] && otherData.subCols[sub][c].fw;
+        html += `<option value="${sub}||${c}">[${sub}] ${c}${fwS && fwS < 99 && r.w > fwS ? ' — não atende ' + r.w + 'm (máx. ' + fwS + 'm)' : ''}</option>`;
       });
       html += '</optgroup>';
     });
   } else {
     Object.keys(otherData.cols).forEach(c => {
-      html += `<option value="${c}">${c}</option>`;
+      const fwC = otherData.cols[c] && otherData.cols[c].fw;
+      html += `<option value="${c}">${c}${fwC && fwC < 99 && r.w > fwC ? ' — não atende ' + r.w + 'm (máx. ' + fwC + 'm)' : ''}</option>`;
     });
   }
   html += `</select></div></div>`;
@@ -1537,6 +1539,30 @@ function cotarNaOutraFabrica(){
   avisoTopo('Agora a <strong>' + fabName(destino.fab) + '</strong> como outra opção: confira os acessórios e calcule.');
 }
 
+// Comparação entre fábricas: o que impede a outra fábrica de fazer este item (o cálculo normal bloqueia o mesmo)
+function cmpTravas(otherFab, otherData, colInfo, cmpCol, r){
+  const t = [];
+  if(colInfo.fw && colInfo.fw < 99 && r.w > colInfo.fw)
+    t.push('O tecido "' + colLabel(cmpCol) + '" tem largura máxima de ' + colInfo.fw + 'm e não atende ' + r.w + 'm.');
+  const reducaoAuto = otherFab==='dec' && (r.prod.includes('ROLÔ') || r.prod.includes('ELEGANCE')) && (r.w >= 1.80 || r.h >= 2.00);
+  (otherFab==='real' ? ACC_REAL : ACC_DECORE).forEach(sec => sec.items.forEach(item => {
+    const chk = $('cmp_chk_'+item.id);
+    if(!chk || !chk.checked) return;
+    if(item.maxLarg && r.w > item.maxLarg) t.push(item.l + ': largura máxima ' + item.maxLarg + 'm (informado ' + r.w + 'm).');
+    else if(item.semReducao && reducaoAuto) t.push(item.l + ': não serve com a redução de peso (a partir de 1,80m de largura ou 2,00m de altura).');
+  }));
+  return t;
+}
+// Limites do produto na outra fábrica: só avisa, como validateMedidas() no cálculo normal
+function cmpAvisosMedida(d, r){
+  const a = [], area = r.w * r.h;
+  if(d.maxLarg && r.w > d.maxLarg) a.push('largura máxima ' + d.maxLarg + 'm');
+  if(d.maxAlt && r.h > d.maxAlt) a.push('altura máxima ' + d.maxAlt + 'm');
+  if(d.maxM2 && area > d.maxM2) a.push('área máxima ' + d.maxM2 + 'm²');
+  if(d.minAlt && r.h < d.minAlt) a.push('altura mínima ' + d.minAlt + 'm');
+  if(d.minLarg && r.w < d.minLarg) a.push('largura mínima ' + d.minLarg + 'm');
+  return a;
+}
 function runCompare(){
   const r = STATE.lastResult;
   if(!r) return;
@@ -1553,6 +1579,19 @@ function runCompare(){
 
   const colInfo = getColPrice(otherData, cmpCol);
   if(!colInfo){ alert('Coleção não encontrada.'); return; }
+
+  // Mesmas travas do cálculo normal: tecido que não alcança a largura e acessório que não serve para a medida
+  const nomeOutra = otherFab==='real' ? 'Real' : 'Decore';
+  const travas = cmpTravas(otherFab, otherData, colInfo, cmpCol, r);
+  if(travas.length){
+    $('cmp-results').innerHTML = '';
+    $('cmp-results').style.display = 'none';
+    $('cbar-wrap').style.display = 'none';
+    COTAR_OUTRA = null;
+    alert('⚠️ Na ' + nomeOutra + ' não dá para fazer assim:\n\n• ' + travas.join('\n• ') + '\n\nEscolha outra coleção ou desmarque o acessório para comparar.');
+    return;
+  }
+  const avisosMed = cmpAvisosMedida(otherData, r);
 
   const usedArea = Math.max(r.w*r.h, otherData.minM2||1.20);
   const subtecido = usedArea * colInfo.p;
@@ -1629,6 +1668,7 @@ function runCompare(){
   const otherCard = `<div class="rcard ${otherFab==='real'?'real':'decore'}">
     <div class="rc-fab">${otherFab==='real'?'Real Persianas':'Decore'} (comparação)</div>
     <div class="rc-prod">${colLabel(cmpCol)}</div>
+    ${avisosMed.length ? '<div class="chip chip-warn cmp-aviso">'+ic('alerta',15)+' '+avisosMed.map(escHtml).join(' · ')+'</div>' : ''}
     <div class="rc-lbl">Custo total</div>
     <div class="rc-cost">${fmt(cmpTotal)}</div>
     <div class="bdown">
@@ -2852,7 +2892,7 @@ function gerarProposta(){
         <div style="font-family:${F_GAR};font-size:13.5px;line-height:1.5;color:#382624;text-align:justify;text-indent:8px">Na <b>Central das Persianas</b>, oferecemos <i>soluções sob medida</i> com uma variedade de modelos e coleções que valorizam cada ambiente. Nesta <i>proposta única</i>, apresentamos opções pensadas especialmente para o <b>seu espaço</b>, considerando suas preferências e especificações.</div>
       </div>
 
-      <div style="background:#F2F2F2;border-bottom:1.5px solid #7A7268;padding:6px 12px;margin-bottom:6px;font-family:${F_GAR};font-size:25px;color:#5B3E3B">Olá, <span style="color:#BF8F00;font-weight:700;font-style:italic">${nome}</span></div>
+      <div style="background:#F2F2F2;border-bottom:1.5px solid #7A7268;padding:6px 12px;margin-bottom:6px;font-family:${F_GAR};font-size:25px;color:#5B3E3B">Olá, <span style="color:#BF8F00;font-weight:700;font-style:italic">${escHtml(nome)}</span></div>
       <div style="font-family:${F_GAR};font-size:17px;color:#7A7268;margin-bottom:20px">Preparamos esta proposta pensando especialmente no <b><i>seu espaço</i></b> e <b><i>nas suas preferências</i></b>!</div>
 
       <!-- DADOS DO CLIENTE -->
@@ -2862,24 +2902,24 @@ function gerarProposta(){
           <td style="${C_ROT};width:50%">🪪 CPF/CNPJ:</td>
         </tr>
         <tr>
-          <td style="${C_VAL}">${nome}</td>
-          <td style="${C_VAL}">${cpf}</td>
+          <td style="${C_VAL}">${escHtml(nome)}</td>
+          <td style="${C_VAL}">${escHtml(cpf)}</td>
         </tr>
         <tr>
           <td style="${C_ROT}">☎️ TELEFONE:</td>
           <td style="${C_ROT}">✉️ E-MAIL:</td>
         </tr>
         <tr>
-          <td style="${C_VAL}">${tel}</td>
-          <td style="${C_VAL}">${email}</td>
+          <td style="${C_VAL}">${escHtml(tel)}</td>
+          <td style="${C_VAL}">${escHtml(email)}</td>
         </tr>
         <tr>
           <td style="${C_ROT}">📍 ENDEREÇO:</td>
           <td style="${C_ROT}">👤 CONTATO:</td>
         </tr>
         <tr>
-          <td style="${C_VAL}">${end}</td>
-          <td style="${C_VAL}">${contato}</td>
+          <td style="${C_VAL}">${escHtml(end)}</td>
+          <td style="${C_VAL}">${escHtml(contato)}</td>
         </tr>
       </table>
 
@@ -2930,8 +2970,8 @@ function gerarProposta(){
           ${ordenarPorAmbiente(items).map((item,idx) => `
           <tr>
             <td style="padding:10px 8px;border:1px solid #DDD;font-weight:700;text-align:center;vertical-align:middle;font-size:9.5px;text-transform:uppercase">${rotuloItemProposta(item)}</td>
-            <td style="padding:10px 8px;border:1px solid #DDD;text-align:left;vertical-align:middle;font-size:10.5px;text-transform:uppercase">${fabName(item.fab)} ${item.prod||''} ${item.fam||''}${item.col?' '+item.col:''}</td>
-            <td style="padding:8px 8px;border:1px solid #DDD;line-height:1.45;text-align:left;vertical-align:middle;font-size:9.5px;text-transform:uppercase">${item.detail||detail||'—'}${item.foraDoPadrao?`<br><span style="color:#B54708;font-size:10.5px">⚠️ Medida fora do padrão de fabricação — provavelmente fora da garantia de fábrica.</span>`:''}</td>
+            <td style="padding:10px 8px;border:1px solid #DDD;text-align:left;vertical-align:middle;font-size:10.5px;text-transform:uppercase">${escHtml(fabName(item.fab)+' '+(item.prod||'')+' '+(item.fam||'')+(item.col?' '+item.col:''))}</td>
+            <td style="padding:8px 8px;border:1px solid #DDD;line-height:1.45;text-align:left;vertical-align:middle;font-size:9.5px;text-transform:uppercase">${escHtml(item.detail||detail||'—')}${item.foraDoPadrao?`<br><span style="color:#B54708;font-size:10.5px">⚠️ Medida fora do padrão de fabricação — provavelmente fora da garantia de fábrica.</span>`:''}</td>
             <td style="padding:10px 8px;border:1px solid #DDD;text-align:center;vertical-align:middle;font-size:11.5px">${item.qty||1}</td>
             <td style="padding:10px 8px;border:1px solid #DDD;text-align:center;vertical-align:middle;font-size:11.5px;text-decoration:line-through;white-space:nowrap">${fmtCent(item.tabela)}</td>
             <td style="padding:10px 8px;border:1px solid #DDD;text-align:center;vertical-align:middle;font-size:11.5px;font-weight:700;background:#EBF2F9;white-space:nowrap">${fmtCent(item.cartao)}</td>
@@ -2985,7 +3025,7 @@ function gerarProposta(){
       <div class="pp-total" style="display:grid;grid-template-columns:110px 1fr;border:1px solid #7A7268;margin-bottom:28px">
         <div style="background:#7A7268;color:#FFF;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font-family:${F_GILL};font-size:16px;line-height:1.3"><div>VALOR<br><b>TOTAL DA PROPOSTA</b></div></div>
         <div>
-          <div style="background:#7A7268;color:#FFF;padding:8px 10px;font-family:${F_POP};text-align:left"><div style="font-size:12px;font-weight:700">AMBIENTES E OPÇÕES:</div><div style="font-size:11px">${ambientesListaProposta(items)}</div></div>
+          <div style="background:#7A7268;color:#FFF;padding:8px 10px;font-family:${F_POP};text-align:left"><div style="font-size:12px;font-weight:700">AMBIENTES E OPÇÕES:</div><div style="font-size:11px">${escHtml(ambientesListaProposta(items))}</div></div>
           ${quadroTotaisProposta(items, somaTabela, somaCartao, somaAvista)}
         </div>
       </div>

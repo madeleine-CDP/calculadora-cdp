@@ -65,12 +65,13 @@ function aplicarAjustesPreco(){
 
 async function carregarAjustesPreco(){
   try{
+    // Impostos e campanhas carregam mesmo se a leitura dos reajustes falhar (revisão de 29/12/2026)
+    const extras = Promise.all([carregarImpostosConfig(), typeof carregarCampanhas === 'function' ? carregarCampanhas() : null]);
     const r = await sbFetch('/rest/v1/precos_ajustes?select=*&ativo=eq.true&order=criado_em.asc,id.asc');
-    if(!r.ok) return false;
+    if(!r.ok){ await extras; return false; }
     PRECOS_AJUSTES = await r.json();
     aplicarAjustesPreco();
-    if(typeof carregarCampanhas === 'function') await carregarCampanhas();
-    await carregarImpostosConfig();
+    await extras;
     return true;
   }catch(e){ return false; }
 }
@@ -329,7 +330,22 @@ function blocoImpostos(fab){
   </div>`;
 }
 function impRedesenhar(){ const b = $('imp-bloco'); if(b) b.outerHTML = blocoImpostos(TP_FAB); }
+// Guarda só o que é diferente do padrão do código, por fábrica e tipo: assim uma mudança futura no
+// js/precos.js continua valendo para tudo que a gestora não mexeu (revisão de 29/12/2026).
+function impSoDiferencas(valor){
+  const out = {};
+  ['dec', 'real'].forEach(fab => {
+    const v = (valor && valor[fab]) || {}, pad = IMPOSTOS_PADRAO[fab], d = {};
+    Object.keys(v).forEach(t => {
+      const p = pad[t] || { ipi: 0, st: 0 };
+      if(Math.abs(Number(v[t].ipi) - p.ipi) > 1e-9 || Math.abs(Number(v[t].st) - p.st) > 1e-9) d[t] = { ipi: Number(v[t].ipi), st: Number(v[t].st) };
+    });
+    if(Object.keys(d).length) out[fab] = d;
+  });
+  return out;
+}
 async function impGravar(valor, msg){
+  valor = impSoDiferencas(valor);
   const r = await sbFetch('/rest/v1/configuracoes?on_conflict=chave', { method: 'POST', headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify({ chave: 'impostos', valor }) });
   if(!r.ok){ avisoTopo('Não foi possível salvar os impostos agora.'); return false; }
   try{ const l = await r.json(); if(l && l[0]) IMP_INFO = { por: l[0].atualizado_por, em: l[0].atualizado_em }; }catch(e){}

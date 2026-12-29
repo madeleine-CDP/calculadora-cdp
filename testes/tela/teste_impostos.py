@@ -2,10 +2,11 @@
 # Exemplo do portal da Real (CDP-0039): Horizontal 25mm Básico Color Normal 1,14x1,16 = R$ 159,28 de custo.
 import json, sys
 from playwright.sync_api import sync_playwright
-S=sys.argv[1]; errs=[]; POSTS=[]; CFG={}
+S=sys.argv[1]; errs=[]; POSTS=[]; CFG={}; FALHA_AJUSTES=[False]
 def rest(route):
     r=route.request; u=r.url
     J=lambda b,st=200: route.fulfill(status=st, content_type='application/json', body=json.dumps(b))
+    if '/precos_ajustes' in u and FALHA_AJUSTES[0]: return J({'message':'erro'},500)
     if '/configuracoes' in u:
         if r.method=='POST':
             b=json.loads(r.post_data); POSTS.append(b); CFG[b['chave']]=b['valor']; return J([dict(b,atualizado_por='Bruna')],201)
@@ -32,10 +33,15 @@ with sync_playwright() as p:
     print('2 tela:', pg.locator('#imp-bloco .imp-l b').all_inner_texts())
     pg.locator('#imp-bloco .camp-nova').click(); pg.wait_for_timeout(200)
     pg.fill('#imp-aluminio-st','10'); pg.locator('#imp-bloco .btn', has_text='Salvar impostos').click(); pg.wait_for_timeout(400)
-    print('  salvou:', len(POSTS), POSTS[-1]['valor']['real']['aluminio'] if POSTS else '', '| Decore igual:', POSTS[-1]['valor']['dec']['aluminio'] if POSTS else '')
+    v=POSTS[-1]['valor'] if POSTS else None
+    print('  salvou só a diferença:', v, 'OK' if v=={'real':{'aluminio':{'ipi':0.0325,'st':0.1}}} else 'ERRADO')
     pg.screenshot(path=S+'/impostos.png', full_page=True)
     c2=pg.evaluate(CALC,PH25); print('3 com ST 10%:', c2)
     print('  item calculado com 9,87% agora pede recalcular:', pg.evaluate("impItemDesatualizado({fab:'real',full:{tipoImp:'aluminio',imp:{ipi:0.0325,st:0.0987},impostoValor:18.87}})"))
     pg.locator('.aviso-desfazer').first.click(); pg.wait_for_timeout(400)
-    c3=pg.evaluate(CALC,PH25); print('4 desfazer:', c3, 'OK' if c3[0]=='159.28' else 'ERRADO')
+    c3=pg.evaluate(CALC,PH25); print('4 desfazer:', c3, 'OK' if c3[0]=='159.28' else 'ERRADO', '| guardado:', POSTS[-1]['valor'], 'OK' if POSTS[-1]['valor']=={} else 'ERRADO')
+    # leitura dos reajustes falha: as alíquotas da tela têm que valer mesmo assim
+    CFG['impostos']={'real':{'aluminio':{'ipi':0.0325,'st':0.1}}}; FALHA_AJUSTES[0]=True
+    pg.evaluate('carregarAjustesPreco()'); pg.wait_for_timeout(500)
+    c4=pg.evaluate(CALC,PH25); print('5 reajustes falharam, alíquota da tela vale:', c4, 'OK' if c4[0]=='159.47' else 'ERRADO')
     print('ERROS JS:', errs); b.close()
