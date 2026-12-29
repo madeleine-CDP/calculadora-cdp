@@ -773,7 +773,7 @@ function calcAccCost(){
       // Parte do preço da própria persiana (ex.: revestido): leva os mesmos impostos dela
       if(item.impProduto && STATE.fab==='dec'){
         const data = getData();
-        const imp = getImpostos((data && data.tipoImp) || getTipoImposto(STATE.prod, STATE.fam));
+        const imp = getImpostos((data && data.tipoImp) || getTipoImposto(STATE.prod, STATE.fam), 'dec');
         costDisc = costDisc * (1 + imp.ipi) * (1 + imp.st);
       }
       total += costDisc;
@@ -915,16 +915,14 @@ function calcular(){
     subtDesconto = subtecido * (1 - discPct/100) * (1 - discPct2/100);
   }
 
-  // Impostos — Real já incluso, Decore soma
+  // Impostos de PE (IPI + ICMS-ST) — Decore e Real, por tipo de material (Real desde 29/12/2026; js/precos.js)
   const tipoImp = data.tipoImp || getTipoImposto(STATE.prod, STATE.fam);
-  const imp = getImpostos(tipoImp);
-  let impostoValor = 0, impostoDesc = '';
-  if(STATE.fab==='dec'){
-    impostoValor = subtDesconto * imp.ipi + subtDesconto * (1+imp.ipi) * imp.st;
-    if(imp.ipi > 0 || imp.st > 0){
-      impostoDesc = 'IPI ' + (imp.ipi*100).toFixed(2) + '%' + (imp.st>0 ? ' + ICMS-ST ' + (imp.st*100).toFixed(2) + '%' : '');
-    }
-  }
+  const imp = getImpostos(tipoImp, STATE.fab);
+  const impCalc = impostosFabrica(STATE.fab, subtDesconto, imp);
+  subtDesconto = impCalc.base;   // Real com imposto: valor da peça arredondado nos centavos, como o portal
+  const impostoValor = impCalc.total;
+  const impostoDesc = impostoValor > 0 ? descImpostos(imp) : '';
+  const impostoIPI = impCalc.ipi, impostoST = impCalc.st;
 
   const subtComImp = subtDesconto + impostoValor;
 
@@ -948,7 +946,7 @@ function calcular(){
     ambiente: STATE.ambiente,
     w, h, qty, area, usedArea, priceM2, subtecido,
     discPct, discPct2, isPromo, subtDesconto,
-    tipoImp, imp, impostoValor, impostoDesc,
+    tipoImp, imp, impostoValor, impostoDesc, impostoIPI, impostoST,
     subtComImp, acc, accSelections: captureAccSelections(), totalUnitario, totalGeral,
     extras: EXTRAS.map(e=>({...e})), extrasTotal,
     avista, tabela, cartao,
@@ -987,9 +985,13 @@ function renderResult(r){
   rows += `<div class="brow"><span class="k">Subtotal c/ desconto</span><span class="v">${fmtDec(r.subtDesconto)}</span></div>`;
 
   if(r.impostoValor > 0){
-    rows += `<div class="brow tax-row"><span class="k">Impostos PE (${r.impostoDesc})</span><span class="v">+${fmtDec(r.impostoValor)}</span></div>`;
-  } else if(r.fab==='real' && (r.imp.ipi>0||r.imp.st>0)){
-    rows += `<div class="brow"><span class="k" style="color:var(--tx3)">Impostos PE — já inclusos na tabela Real</span><span class="v" style="color:var(--tx3)">✓</span></div>`;
+    if(r.impostoIPI > 0 && r.impostoST > 0 && r.imp){
+      // IPI e ICMS-ST separados, como no pedido da fábrica
+      rows += `<div class="brow tax-row"><span class="k">IPI ${descImpostos({ipi:r.imp.ipi,st:0}).replace('IPI ','')}</span><span class="v">+${fmtDec(r.impostoIPI)}</span></div>`;
+      rows += `<div class="brow tax-row"><span class="k">ICMS-ST ${(r.imp.st*100).toFixed(2).replace('.',',')}%</span><span class="v">+${fmtDec(r.impostoST)}</span></div>`;
+    } else {
+      rows += `<div class="brow tax-row"><span class="k">Impostos PE (${r.impostoDesc})</span><span class="v">+${fmtDec(r.impostoValor)}</span></div>`;
+    }
   } else {
     rows += `<div class="brow"><span class="k" style="color:var(--tx3)">Impostos PE — não incidem neste produto</span><span class="v" style="color:var(--tx3)">—</span></div>`;
   }
@@ -1572,11 +1574,10 @@ function runCompare(){
   }
 
   const tipoImp = otherData.tipoImp || getTipoImposto(r.prod, r.fam);
-  const imp = getImpostos(tipoImp);
-  let impostoValor = 0;
-  if(otherFab==='dec'){
-    impostoValor = subtDesc * imp.ipi + subtDesc * (1+imp.ipi) * imp.st;
-  }
+  const imp = getImpostos(tipoImp, otherFab);
+  const impCmp = impostosFabrica(otherFab, subtDesc, imp);
+  subtDesc = impCmp.base;
+  const impostoValor = impCmp.total;
 
   // Acessórios da comparação
   const cmpAcc = calcCmpAccCost(otherFab);
