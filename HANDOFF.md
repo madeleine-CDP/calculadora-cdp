@@ -1,4 +1,4 @@
-# HANDOFF — CDP Sistema (atualizado em 12/11/2026)
+# HANDOFF — CDP Sistema (atualizado em 29/12/2026)
 
 Documento de passagem para continuar o trabalho numa nova sessão do Claude Code.
 **Leia nesta ordem:** este arquivo → `CLAUDE.md` (regras, fórmulas, mapa do código) → `testes/README.md`.
@@ -33,7 +33,18 @@ Plano geral do projeto (fases e jornada): https://claude.ai/code/artifact/e1ec3b
 - O envio direto para a `main` a partir da sessão é recusado. Publicação = **pull request `dev` → `main`** no GitHub, no Chrome da Bru logado como **madeleine-CDP**. O Claude cria o PR pelo Chrome; **o clique em "Merge" é bloqueado para o Claude** (classificador "Production Deploy") → a Bru clica em "Merge pull request" → "Confirm merge". **Nunca apagar a branch `dev`.**
 - Para conferir depois: abrir um arquivo novo no site oficial pelo Chrome (o `curl` da sessão não alcança a Netlify).
 
-## 3. Estado em 22/10/2026
+## 3. Estado em 29/12/2026
+- **No ar (site oficial):** tudo até o PR #13 (29/12/2026, IPI e ICMS-ST no custo da Real + alíquotas pela tela). A lista completa das publicações está no `CLAUDE.md`.
+- **PR #14 (dev → main), aguardando publicação:** (1) "Impostos de PE" guarda só os tipos diferentes do padrão e carrega mesmo se os reajustes falharem; (2) varredura de 29/12: comparar fábricas com as mesmas travas do cálculo (`cmpTravas()`, `cmpAvisosMedida()`), proposta com os textos escapados (`escHtml()`) e botões de 40px no celular. Testado (37/37 de tela, 297 cálculos iguais, `teste_comparacao_proposta.js`) e conferido no site da dev. Depois de publicar: registrar o PR #14 na lista do `CLAUDE.md`.
+- **Orçamentos marcados "recalcular" pelos impostos da Real:** CDP-0039 (6 de 6 itens) e CDP-0037 (2 de 8). Nada foi mudado neles; a Bru decide quando recalcular.
+- **Pendências que dependem da Bru:**
+  - Conferir no portal da Real: Vertical PVC Básico 1,20×1,40 (sistema: custo R$ 205,35, IPI R$ 6,46, sem ST) e Horizontal 50mm PVC Curve c/ Cadarço 1,20×1,40 (R$ 447,13, IPI R$ 14,07, sem ST); e se o portal põe imposto nos acessórios (ex.: monocomando numa horizontal 25mm alumínio). Se for diferente, ajustar pela tela "Impostos de PE".
+  - Ligar a proteção de senhas vazadas no Supabase (Authentication → configuração de senha, "Leaked password protection"). Aviso do próprio Supabase na varredura de segurança.
+  - "Etapa A" do Raio-X do sistema (https://claude.ai/artifact/4buoHPTDyjYvXYk7a6XKze): ficou sem resposta; perguntar antes de começar.
+- **Varredura de segurança (29/12):** todas as tabelas fechadas para quem não está logado e abertas só para a equipe (`eh_da_equipe()`); conferência de pagamento travada pelo banco; funções `olist`/`agenda` só atendem a equipe (a rota aberta `renovar` tem limite de 30 min). Os avisos "função SECURITY DEFINER" (`eh_da_equipe`, `eh_gestora`) e "pg_net no public" são do jeito que o sistema foi montado.
+- A campanha Black November (até 30/11/2026) continua cadastrada, mas vencida: não vale mais nos cálculos.
+
+## 3A. Estado em 22/10/2026 (histórico)
 - **No ar (site oficial, PR #2 de 13/10):** tudo listado no CLAUDE.md — orçamentos em pasta, calculadora em passos, cálculo rápido, combinações A–D, proposta fiel ao Word, cidade/UF com lista de todos os municípios, Início por urgência, retornos com gestão à vista por responsável, agenda (leitura) e confirmações, garantia e pós-venda 6 meses, Configurações e links úteis, tabelas de preço pela tela, Fechamento (6 passos + lembrete de cobrança da OS), Pedidos por fase (status lidos do Tiny), nota fiscal das entregues (regra do e-mail), detalhamento automático com TAMANHO CORTINA + acessórios + motor, janela de saída Salvar/Sair/Continuar, painel do item que recolhe no computador.
 - **Só na `dev` (ainda não publicado):** atualização do CLAUDE.md (créditos), pasta `testes/` e este HANDOFF. Nada de funcionalidade pendente de publicação.
 - **Dados reais conferidos em 22/10:** 33 OS entregues com NF ligada e número da nota lido; 31 marcadas "enviada por e-mail pelo Olist". `/produtos` do Olist responde (1.170 produtos).
